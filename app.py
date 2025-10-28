@@ -19,5 +19,4 @@ if __name__ == "__main__":
         )
     
 
-## verificar ataques de foraç bruta nos formulários (evitar várias requisições) fillable (laravel)
 ## typescript - biblioteca jquery --
