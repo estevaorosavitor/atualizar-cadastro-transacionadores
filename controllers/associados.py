@@ -38,4 +38,4 @@ def editar(assoc_id):
             flash(f"Erro ao atualizar: {e}", "danger")
 
     # Se for GET, exibe o formulário
-    return render_template("editar-associado.html", associado=associado)
+    return render_template("editar.html", associado=associado)
