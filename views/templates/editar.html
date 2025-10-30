@@ -1,0 +1,31 @@
+{% extends "template.html" %}
+{% block conteudo %}
+
+<div class="container mt-4">
+  <h3>Editar cadastro</h3>
+  <hr>
+
+  <form method="POST" action="{{ url_for('associados_bp.editar', assoc_id=associado.TraCod) }}">
+    <div class="mb-3">
+      <label class="form-label">Nome</label>
+      <p class="form-control-plaintext fw-semibold">{{ associado.TraNom }}</p>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Telefone</label>
+      <input type="text" class="form-control" name="telefone" value="{{ associado.TraFone or '' }}" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Email</label>
+      <input type="email" class="form-control" name="email" value="{{ associado.TraEmail or '' }}">
+    </div>
+
+    <div class="d-flex justify-content-between">
+      <a href="{{ url_for('associados_bp.associados') }}" class="btn btn-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-primary">Salvar</button>
+    </div>
+  </form>
+</div>
+
+{% endblock %}
