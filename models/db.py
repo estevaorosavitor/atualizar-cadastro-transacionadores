@@ -1,8 +1,14 @@
 import pyodbc
 from config import Config
 
+# Abre a conexão com banco de dados.
 def get_connection():
     return pyodbc.connect(Config.DB_CONN)
+
+# Converte o resultado do cursor em lista de dicionários.
+def dict_from_cursor(cursor):
+    cols = [col[0] for col in cursor.description]
+    return [dict(zip(cols, row)) for row in cursor.fetchall()]
 
 def get_usuario(usuario, senha):
     conn = get_connection()
@@ -15,9 +21,9 @@ def get_usuario(usuario, senha):
         FROM CADUSUARIOS
         INNER JOIN CooperjaTeste.dbo.TRANSACIONADORES AS T ON T.TraCod = UsuTraCod
         WHERE UsuCod=? AND UsuSenha=?''', (usuario, senha))
-    row = cursor.fetchone()
+    result = cursor.fetchone()
     conn.close()
-    return row
+    return result
 
 def get_associados_por_consultor(cod_consultor):
     conn = get_connection()
@@ -34,10 +40,7 @@ def get_associados_por_consultor(cod_consultor):
             AND TraSit = 1 -- ativo
             AND TraNatSocial = 1 -- associado           
     ''', cod_consultor) 
-
-    cols = [col[0] for col in cursor.description]  # nomes das colunas vindas do SELECT
-    rows = cursor.fetchall()
-    result = [dict(zip(cols, row)) for row in rows]  # converte para lista de dicts
+    result = dict_from_cursor(cursor)
     conn.close()
     return result
 
@@ -55,9 +58,9 @@ def get_associados_por_id(assoc_id):
             TraCod = ?          
     ''', assoc_id) 
 
-    rows = cursor.fetchone()
+    result = cursor.fetchone()
     conn.close()
-    return rows
+    return result
 
 
 def atualiza_cadastro(tra_cod, telefone, email):
