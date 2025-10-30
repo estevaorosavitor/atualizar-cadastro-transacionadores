@@ -20,3 +20,6 @@ if __name__ == "__main__":
     
 
 ## typescript - biblioteca jquery --
+## jquery mask -- biblioteca para mascaras (telefone e email)
+## READEME.md
+## Regex verificações backend

@@ -41,6 +41,25 @@ def get_associados_por_consultor(cod_consultor):
     conn.close()
     return result
 
+def get_associados_por_id(assoc_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute('''
+        SELECT 
+            TraCod,
+            TraNom,
+            TraFone,
+            TraEmail
+        FROM TRANSACIONADORES
+        WHERE 
+            TraCod = ?          
+    ''', assoc_id) 
+
+    rows = cursor.fetchone()
+    conn.close()
+    return rows
+
+
 def atualiza_cadastro(tra_cod, telefone, email):
     conn = get_connection()
     cursor = conn.cursor()

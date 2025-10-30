@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, session, request, jsonify
+from flask import Blueprint, render_template, redirect, url_for, session, request, jsonify, flash
 from models import db
 
 associados_bp = Blueprint("associados_bp", __name__)
@@ -14,17 +14,28 @@ def associados():
                            associados=associados or [],
                            nome=session.get("consultor_nome", ""))
 
-@associados_bp.route("/associados/editar/<int:assoc_id>", methods=["POST"])
+@associados_bp.route("/associados/editar/<int:assoc_id>", methods=["POST", "GET"])
 def editar(assoc_id):
     if "consultor_id" not in session:
-        return jsonify({"success": False, "message": "Sessão expirada."})
+        return redirect(url_for("login_bp.login"))
+    
+    # Busca o associado pelo ID
+    associado = db.get_associados_por_id(assoc_id)
+    if not associado:
+        flash("Associado não encontrado.", "danger")
+        return redirect(url_for("associados_bp.associados"))
+    
+    # Se for POST, atualiza e redireciona
+    if request.method == "POST":
+        telefone = request.form.get("telefone")
+        email = request.form.get("email")
 
-    data = request.get_json()
-    telefone = data.get("telefone")
-    email = data.get("email")
+        try:
+            db.atualiza_cadastro(assoc_id, telefone, email)
+            flash("Cadastro atualizado com sucesso!", "success")
+            return redirect(url_for("associados_bp.associados"))
+        except Exception as e:
+            flash(f"Erro ao atualizar: {e}", "danger")
 
-    try:
-        db.atualiza_cadastro(assoc_id, telefone, email)
-        return jsonify({"success": True})
-    except Exception as e:
-        return jsonify({"success": False, "message": str(e)})
+    # Se for GET, exibe o formulário
+    return render_template("editar-associado.html", associado=associado)
