@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, redirect, url_for, session, request, jsonify, flash
 from models import db
+from math import ceil
 
 associados_bp = Blueprint("associados_bp", __name__)
 
@@ -9,10 +10,37 @@ def associados():
         return redirect(url_for("login_bp.login"))
 
     consultor_id = session["consultor_id"]
-    associados = db.get_associados_por_consultor(consultor_id)
-    return render_template("associados.html",
-                           associados=associados or [],
-                           nome=session.get("consultor_nome", ""))
+    nome = session.get("consultor_nome", "")
+
+    # Pega todos os associados (lista normal)
+    associados = db.get_associados_por_consultor(consultor_id) or []
+
+    # Paginação
+    page = request.args.get("page", 1, type=int)
+    per_page = 10  # quantidade por página
+    total = len(associados)
+    total_pages = ceil(total / per_page) if total > 0 else 1
+
+    start = (page - 1) * per_page
+    end = start + per_page
+    associados_page = associados[start:end]
+
+    # Dicionário simples para o template
+    pagination = {
+        "page": page,
+        "pages": total_pages,
+        "has_prev": page > 1,
+        "has_next": page < total_pages,
+        "prev_num": page - 1,
+        "next_num": page + 1
+    }
+
+    return render_template(
+        "associados.html",
+        associados=associados_page,
+        nome=nome,
+        pagination=pagination
+    )
 
 @associados_bp.route("/associados/editar/<int:assoc_id>", methods=["POST", "GET"])
 def editar(assoc_id):
