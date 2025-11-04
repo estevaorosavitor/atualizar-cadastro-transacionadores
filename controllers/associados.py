@@ -15,7 +15,7 @@ def associados():
     # Pega todos os associados (lista normal)
     associados = db.get_associados_por_consultor(consultor_id) or []
 
-    #  Filtro de pesquisa (tratando dicts e objetos)
+    # Filtro de pesquisa (tratando dicts e objetos)
     def _get(a, field):
         # retorna string (lower) do campo, lidando com dicts e objetos
         if isinstance(a, dict):
@@ -31,7 +31,7 @@ def associados():
 
     # Paginação
     page = request.args.get("page", 1, type=int)
-    per_page = 10  # quantidade por página
+    per_page = 20  # quantidade por página
     total = len(associados)
     total_pages = ceil(total / per_page) if total > 0 else 1
 
@@ -39,7 +39,7 @@ def associados():
     end = start + per_page
     associados_page = associados[start:end]
 
-    # 🔹 Define faixa de páginas visíveis (até 5)
+    # Define faixa de páginas visíveis
     start_page = max(1, page - 2)
     end_page = min(total_pages, page + 2)
 
