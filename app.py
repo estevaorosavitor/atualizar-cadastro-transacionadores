@@ -17,9 +17,3 @@ if __name__ == "__main__":
         port=Config.PORTA,
         host=Config.HOST
         )
-    
-
-## typescript - biblioteca jquery --
-## jquery mask -- biblioteca para mascaras (telefone e email)
-## READEME.md
-## Regex verificações backend
