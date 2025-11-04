@@ -25,6 +25,10 @@ def associados():
     end = start + per_page
     associados_page = associados[start:end]
 
+    # 🔹 Define faixa de páginas visíveis (até 5)
+    start_page = max(1, page - 2)
+    end_page = min(total_pages, page + 2)
+
     # Dicionário simples para o template
     pagination = {
         "page": page,
@@ -32,7 +36,9 @@ def associados():
         "has_prev": page > 1,
         "has_next": page < total_pages,
         "prev_num": page - 1,
-        "next_num": page + 1
+        "next_num": page + 1,
+        "start_page": start_page,
+        "end_page": end_page
     }
 
     return render_template(

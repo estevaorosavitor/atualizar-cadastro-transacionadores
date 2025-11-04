@@ -8,30 +8,77 @@
   </div>
   <hr>
 
-  {% if associados %}
-    <table class="table table-bordered table-striped">
-      <thead class="table-dark">
-        <tr>
-          <th>Código</th>
-          <th>Nome</th>
-          <th>Ações</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for assoc in associados %}
-        <tr>
-          <td>{{ assoc.TraCod }}</td>
-          <td>{{ assoc.TraNom }}</td>
-          <td>
-            <a href="{{ url_for('associados_bp.editar', assoc_id=assoc.TraCod) }}" class="btn btn-sm btn-primary">Editar</a>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  {% else %}
-    <p class="text-muted">Nenhum associado encontrado.</p>
-  {% endif %}
+{% if associados %}
+  <table class="table table-bordered table-striped">
+    <thead class="table-dark">
+      <tr>
+        <th>Código</th>
+        <th>Nome</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for assoc in associados %}
+      <tr>
+        <td>{{ assoc.TraCod }}</td>
+        <td>{{ assoc.TraNom }}</td>
+        <td>
+          <a href="{{ url_for('associados_bp.editar', assoc_id=assoc.TraCod) }}" class="btn btn-sm btn-primary">Editar</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Paginação -->
+ {% if pagination.pages > 1 %}
+<nav aria-label="Navegação de páginas">
+  <ul class="pagination justify-content-center">
+
+    <!-- Botão "Anterior" -->
+    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+      <a class="page-link" href="{{ url_for('associados_bp.associados', page=pagination.prev_num) }}">Anterior</a>
+    </li>
+
+    {% set start_page = pagination.start_page %}
+    {% set end_page = pagination.end_page %}    
+
+    {% if start_page > 1 %}
+      <li class="page-item">
+        <a class="page-link" href="{{ url_for('associados_bp.associados', page=1) }}">1</a>
+      </li>
+      {% if start_page > 2 %}
+        <li class="page-item disabled"><span class="page-link">...</span></li>
+      {% endif %}
+    {% endif %}
+
+    {% for p in range(start_page, end_page + 1) %}
+      <li class="page-item {% if p == pagination.page %}active{% endif %}">
+        <a class="page-link" href="{{ url_for('associados_bp.associados', page=p) }}">{{ p }}</a>
+      </li>
+    {% endfor %}
+
+    {% if end_page < pagination.pages %}
+      {% if end_page < pagination.pages - 1 %}
+        <li class="page-item disabled"><span class="page-link">...</span></li>
+      {% endif %}
+      <li class="page-item">
+        <a class="page-link" href="{{ url_for('associados_bp.associados', page=pagination.pages) }}">{{ pagination.pages }}</a>
+      </li>
+    {% endif %}
+
+    <!-- Botão "Próximo" -->
+    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+      <a class="page-link" href="{{ url_for('associados_bp.associados', page=pagination.next_num) }}">Próximo</a>
+    </li>
+
+  </ul>
+</nav>
+{% endif %}
+{% else %}
+  <p class="text-muted">Nenhum associado encontrado.</p>
+{% endif %}
+
 </div>
 
 
