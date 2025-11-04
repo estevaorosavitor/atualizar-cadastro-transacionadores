@@ -38,7 +38,8 @@ def get_associados_por_consultor(cod_consultor):
         WHERE 
             C.ConsultorCod = ?
             AND TraSit = 1 -- ativo
-            AND TraNatSocial = 1 -- associado           
+            AND TraNatSocial = 1 -- associado
+            AND C.Ano = YEAR(GETDATE()) --carteira do ano atual  
     ''', cod_consultor) 
     result = dict_from_cursor(cursor)
     conn.close()
