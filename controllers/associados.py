@@ -15,6 +15,20 @@ def associados():
     # Pega todos os associados (lista normal)
     associados = db.get_associados_por_consultor(consultor_id) or []
 
+    #  Filtro de pesquisa (tratando dicts e objetos)
+    def _get(a, field):
+        # retorna string (lower) do campo, lidando com dicts e objetos
+        if isinstance(a, dict):
+            return str(a.get(field, "")).lower()
+        return str(getattr(a, field, "") or "").lower()
+
+    termo_busca = request.args.get("buscar", "").strip().lower()
+    if termo_busca:
+        associados = [
+            a for a in associados
+            if termo_busca in _get(a, "TraCod") or termo_busca in _get(a, "TraNom")
+        ]
+
     # Paginação
     page = request.args.get("page", 1, type=int)
     per_page = 10  # quantidade por página
@@ -45,7 +59,8 @@ def associados():
         "associados.html",
         associados=associados_page,
         nome=nome,
-        pagination=pagination
+        pagination=pagination,
+        termo_busca=termo_busca
     )
 
 @associados_bp.route("/associados/editar/<int:assoc_id>", methods=["POST", "GET"])
