@@ -8,3 +8,4 @@
 - Implementar permissões de acesso
 - Instalar e configurar docker
 
+- Prazo dia 24/11
