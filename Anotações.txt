@@ -7,5 +7,4 @@
 - Regex verificações backend
 - Implementar permissões de acesso
 - Instalar e configurar docker
-- Colocar as versões das bibliotecas no requirements
 
