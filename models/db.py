@@ -20,7 +20,8 @@ def get_usuario(usuario, senha):
             UsuCod AS Usuario
         FROM CADUSUARIOS
         INNER JOIN TRANSACIONADORES AS T ON T.TraCod = UsuTraCod
-        WHERE UsuCod=? AND UsuSenha=?''', (usuario, senha))
+        WHERE UsuCod=? AND UsuSenha=?
+            AND UsuInativo = 'N' -- Apenas usuário ativo''', (usuario, senha))
     result = cursor.fetchone()
     conn.close()
     return result
