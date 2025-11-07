@@ -1,10 +1,23 @@
+# Ambientes virtuais e cache
 __pycache__/
+*.pyc
+*.pyo
+*.pyd
 .venv/
+
+# Git
 .git/
-.env
 .gitignore
-Dockerfile
+
+# Documentação
 README.md
-.dockerignore
 anotacoes.txt
+
+# Docker
+Dockerfile
+.dockerignore
+
+# Variaveis de ambiente
+.env
 .env.dev
+.env.prod
