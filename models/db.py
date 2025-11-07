@@ -19,7 +19,7 @@ def get_usuario(usuario, senha):
             TraNom AS ConsultorNome,
             UsuCod AS Usuario
         FROM CADUSUARIOS
-        INNER JOIN CooperjaTeste.dbo.TRANSACIONADORES AS T ON T.TraCod = UsuTraCod
+        INNER JOIN TRANSACIONADORES AS T ON T.TraCod = UsuTraCod
         WHERE UsuCod=? AND UsuSenha=?''', (usuario, senha))
     result = cursor.fetchone()
     conn.close()
@@ -34,7 +34,7 @@ def get_associados_por_consultor(cod_consultor):
             TraNom,
             TraCpf
         FROM TRANSACIONADORES AS T
-        INNER JOIN CooperjaTeste.dbo.CarteiraConsultores AS C ON C.ClienteCod = TraCod
+        INNER JOIN Cooperja_API.dbo.CarteiraConsultores AS C ON C.ClienteCod = TraCod
         WHERE 
             C.ConsultorCod = ?
             AND TraSit = 1 -- ativo
