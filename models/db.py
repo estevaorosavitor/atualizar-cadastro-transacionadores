@@ -18,35 +18,51 @@ def get_usuario(usuario, senha):
             U.UsuTraCod AS ConsultorCod,
             T.TraNom AS ConsultorNome,
             U.UsuCod AS Usuario
+            PP.Nome AS PerfilNome,
+            PP.Id AS PerfilId
         FROM CADUSUARIOS AS U
         INNER JOIN TRANSACIONADORES AS T ON T.TraCod = U.UsuTraCod
         INNER JOIN PerfilAcessoUsuarios AS P ON P.Usuario_Login = U.UsuCod
         INNER JOIN PerfilAcesso AS PP ON P.PerfilAcesso_Id = PP.Id
         WHERE UsuCod=? AND UsuSenha=?
             AND U.UsuInativo = 'N' -- Apenas usuário ativo
-            AND PP.Id IN (7, 9, 11, 12) -- 7 BI Diretoria - 9 Gerente Agropecuárias - 11 Consultor Externo - 12 Consultor Interno
+            AND PP.Id IN (7, 9, 11, 12, 22) -- 7 BI Diretoria - 9 Gerente Agropecuárias - 11 Consultor Externo - 12 Consultor Interno - 22 acesso total
         ''', (usuario, senha))
     result = cursor.fetchone()
     conn.close()
     return result
 
-def get_associados_por_consultor(cod_consultor):
+def get_associados_por_consultor(cod_consultor, perfil_id=None):
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute('''
-        SELECT 
-            TraCod,
-            TraNom,
-            TraCpf
-        FROM TRANSACIONADORES AS T
-        INNER JOIN Cooperja_API.dbo.CarteiraConsultores AS C ON C.ClienteCod = TraCod
-        WHERE 
-            C.ConsultorCod = ?
-            AND TraSit = 1 -- ativo
-            AND TraNatSocial = 1 -- associado
-            AND C.Ano = YEAR(GETDATE()) --carteira do ano atual  
-    ''', cod_consultor) 
-    result = dict_from_cursor(cursor)
+
+    # Se o perfil for master (tipo 22), traz todas as carteiras
+    if perfil_id == 22:
+            cursor.execute('''
+                SELECT 
+                    TraCod,
+                    TraNom,
+                    TraCpf
+                FROM TRANSACIONADORES AS T
+                INNER JOIN Cooperja_API.dbo.CarteiraConsultores AS C ON C.ClienteCod = TraCod
+                WHERE 
+                    TraSit = 1 -- ativo
+                    AND C.Ano = YEAR(GETDATE()) --carteira do ano atual  
+            ''')
+    else:
+        cursor.execute('''
+            SELECT 
+                TraCod,
+                TraNom,
+                TraCpf
+            FROM TRANSACIONADORES AS T
+            INNER JOIN Cooperja_API.dbo.CarteiraConsultores AS C ON C.ClienteCod = TraCod
+            WHERE 
+                C.ConsultorCod = ?
+                AND TraSit = 1 -- ativo
+                AND C.Ano = YEAR(GETDATE()) --carteira do ano atual  
+        ''', cod_consultor) 
+        result = dict_from_cursor(cursor)
     conn.close()
     return result
 
