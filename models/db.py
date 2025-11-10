@@ -14,14 +14,18 @@ def get_usuario(usuario, senha):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute('''
-        SELECT
-            UsuTraCod AS ConsultorCod,
-            TraNom AS ConsultorNome,
-            UsuCod AS Usuario
-        FROM CADUSUARIOS
-        INNER JOIN TRANSACIONADORES AS T ON T.TraCod = UsuTraCod
+        SELECT DISTINCT
+            U.UsuTraCod AS ConsultorCod,
+            T.TraNom AS ConsultorNome,
+            U.UsuCod AS Usuario
+        FROM CADUSUARIOS AS U
+        INNER JOIN TRANSACIONADORES AS T ON T.TraCod = U.UsuTraCod
+        INNER JOIN PerfilAcessoUsuarios AS P ON P.Usuario_Login = U.UsuCod
+        INNER JOIN PerfilAcesso AS PP ON P.PerfilAcesso_Id = PP.Id
         WHERE UsuCod=? AND UsuSenha=?
-            AND UsuInativo = 'N' -- Apenas usuário ativo''', (usuario, senha))
+            AND U.UsuInativo = 'N' -- Apenas usuário ativo
+            AND PP.Id IN (7, 9, 11, 12) -- 7 BI Diretoria - 9 Gerente Agropecuárias - 11 Consultor Externo - 12 Consultor Interno
+        ''', (usuario, senha))
     result = cursor.fetchone()
     conn.close()
     return result
