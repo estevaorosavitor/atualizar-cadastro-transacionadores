@@ -11,9 +11,10 @@ def associados():
 
     consultor_id = session["consultor_id"]
     nome = session.get("consultor_nome", "")
+    perfil_id = session.get("perfil_id", None)
 
     # Pega todos os associados (lista normal)
-    associados = db.get_associados_por_consultor(consultor_id) or []
+    associados = db.get_associados_por_consultor(consultor_id, perfil_id) or []
 
     # Filtro de pesquisa (tratando dicts e objetos)
     def _get(a, field):
@@ -63,17 +64,26 @@ def associados():
         termo_busca=termo_busca
     )
 
+
 @associados_bp.route("/associados/editar/<int:assoc_id>", methods=["POST", "GET"])
 def editar(assoc_id):
     if "consultor_id" not in session:
         return redirect(url_for("login_bp.login"))
     
+    consultor_id = session["consultor_id"]
+    perfil_id = session.get("perfil_id")
+
+    #  Verifica se o associado pertence à carteira do consultor logado
+    if not db.verifica_associado_na_carteira(consultor_id, assoc_id, perfil_id):
+        flash("Você não tem permissão para editar este associado.", "danger")
+        return redirect(url_for("associados_bp.associados"))
+
     # Busca o associado pelo ID
     associado = db.get_associados_por_id(assoc_id)
     if not associado:
         flash("Associado não encontrado.", "danger")
         return redirect(url_for("associados_bp.associados"))
-    
+
     # Se for POST, atualiza e redireciona
     if request.method == "POST":
         telefone = request.form.get("telefone")
