@@ -13,6 +13,7 @@ def login():
             session["consultor_id"] = user[0]
             session["consultor_nome"] = user[1]
             session["consultor_usuario"] = user[2]
+            session["perfil_id"] = user[4]
             return redirect(url_for("associados_bp.associados"))
         else:
             return render_template("login.html", erro="Usuário ou senha inválidos.")
