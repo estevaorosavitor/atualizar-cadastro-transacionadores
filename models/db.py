@@ -10,6 +10,22 @@ def dict_from_cursor(cursor):
     cols = [col[0] for col in cursor.description]
     return [dict(zip(cols, row)) for row in cursor.fetchall()]
 
+def get_usuario_acesso(usuario):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute ('''
+        SELECT 1
+        FROM CADUSUARIOS AS U
+        INNER JOIN PerfilAcessoUsuarios AS P ON P.Usuario_Login = U.UsuCod
+        INNER JOIN PerfilAcesso AS PP ON P.PerfilAcesso_Id = PP.Id
+        WHERE U.UsuCod = ?
+            AND U.UsuInativo = 'N' -- Apenas usuário ativo
+            AND PP.Id IN (7, 9, 11, 12, 22) -- 7 BI Diretoria - 9 Gerente Agropecuárias - 11 Consultor Externo - 12 Consultor Interno - 22 acesso total
+    ''', (usuario,))
+    result = cursor.fetchone()
+    conn.close()
+    return result
+
 def get_usuario(usuario, senha):
     conn = get_connection()
     cursor = conn.cursor()
@@ -17,7 +33,7 @@ def get_usuario(usuario, senha):
         SELECT DISTINCT
             U.UsuTraCod AS ConsultorCod,
             T.TraNom AS ConsultorNome,
-            U.UsuCod AS Usuario
+            U.UsuCod AS Usuario,
             PP.Nome AS PerfilNome,
             PP.Id AS PerfilId
         FROM CADUSUARIOS AS U
@@ -62,9 +78,30 @@ def get_associados_por_consultor(cod_consultor, perfil_id=None):
                 AND TraSit = 1 -- ativo
                 AND C.Ano = YEAR(GETDATE()) --carteira do ano atual  
         ''', cod_consultor) 
-        result = dict_from_cursor(cursor)
+    result = dict_from_cursor(cursor)
     conn.close()
     return result
+
+
+def verifica_associado_na_carteira(cod_consultor, assoc_id, perfil_id=None):
+    # Se o perfil for 22 libera tudo
+    if perfil_id == 22:
+        return True
+    
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute('''
+        SELECT 1
+        FROM Cooperja_API.dbo.CarteiraConsultores
+        WHERE 
+            ConsultorCod = ? 
+            AND ClienteCod = ? 
+            AND Ano = YEAR(GETDATE())
+    ''', (cod_consultor, assoc_id))
+    result = cursor.fetchone()
+    conn.close()
+    return result is not None
+
 
 def get_associados_por_id(assoc_id):
     conn = get_connection()

@@ -8,15 +8,24 @@ def login():
     if request.method == "POST":
         usuario = request.form["usuario"]
         senha = request.form["senha"]
+
+        # verifica se o usuario tem acesso ao sistema
+        user_data = db.get_usuario_acesso(usuario)
+        if not user_data:
+            return render_template("login.html", erro="Usuário sem permissão de acesso!")
+        
+        #verifica a autenticação
         user = db.get_usuario(usuario, senha)
-        if user:
-            session["consultor_id"] = user[0]
-            session["consultor_nome"] = user[1]
-            session["consultor_usuario"] = user[2]
-            session["perfil_id"] = user[4]
-            return redirect(url_for("associados_bp.associados"))
-        else:
-            return render_template("login.html", erro="Usuário ou senha inválidos.")
+        if not user:
+            return render_template("login.html", erro="Usuário ou senha incorreto!")
+        
+        # login bem-sucedido
+        session["consultor_id"] = user[0]
+        session["consultor_nome"] = user[1]
+        session["consultor_usuario"] = user[2]
+        session["perfil_id"] = user[4]
+        return redirect(url_for("associados_bp.associados"))
+    
     return render_template("login.html")
 
 
