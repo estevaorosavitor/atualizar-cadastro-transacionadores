@@ -1,8 +1,14 @@
 from flask import Blueprint, render_template, redirect, url_for, session, request, jsonify, flash
 from models import db
 from math import ceil
+import re
 
 associados_bp = Blueprint("associados_bp", __name__)
+
+# Função para manter apenas números 
+def apenas_numeros(valor):
+    return re.sub(r'\D', '', valor or "")
+
 
 @associados_bp.route("/associados")
 def associados():
@@ -86,8 +92,8 @@ def editar(assoc_id):
 
     # Se for POST, atualiza e redireciona
     if request.method == "POST":
-        telefone = request.form.get("telefone")
-        email = request.form.get("email")
+        telefone = apenas_numeros(request.form.get("inputTelefone"))
+        email = request.form.get("inputEmail")
 
         try:
             db.atualiza_cadastro(assoc_id, telefone, email)
