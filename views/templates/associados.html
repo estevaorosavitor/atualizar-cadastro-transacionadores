@@ -14,7 +14,7 @@
  <!-- Barra de pesquisa -->
   <form method="get" action="{{ url_for('associados_bp.associados') }}" class="mb-3 d-flex" role="search">
     <input
-      type="text"
+      type="search"
       name="buscar"
       value="{{ request.args.get('buscar', '') }}"
       class="form-control me-2"
