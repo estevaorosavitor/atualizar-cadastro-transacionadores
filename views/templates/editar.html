@@ -18,7 +18,7 @@
 
     <div class="mb-3">
       <label class="form-label">Telefone</label>
-      <input id="imputTelefone" type="text" class="form-control" name="imputTelefone" value="{{ associado.TraFone or '' }}" required>
+      <input id="imputTelefone" type="tel" class="form-control" name="imputTelefone" value="{{ associado.TraFone or '' }}" required>
     </div>
 
     <div class="mb-3">
@@ -32,5 +32,16 @@
     </div>
   </form>
 </div>
+
+<script>
+$(document).ready(function(){
+  $('#imputTelefone').inputmask({
+    mask: ['(99) 9999-9999', '(99) 99999-9999'],
+    keepStatic: true
+  });
+});
+</script>
+
+
 
 {% endblock %}
