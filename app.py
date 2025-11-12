@@ -7,6 +7,11 @@ app = Flask(__name__, template_folder="views/templates", static_folder="views/st
 
 app.config.from_object(Config)
 
+# Torna o valor DEBUG disponível em todos os templates
+@app.context_processor
+def inject_debug_flag():
+    return dict(debug_mode=app.config['DEBUG'])
+
 # Registra os controladores
 app.register_blueprint(login_bp)
 app.register_blueprint(associados_bp)
