@@ -1,8 +1,9 @@
 import os
 from dotenv import load_dotenv
 
-# Carrega as variáveis de ambiente do .env
-load_dotenv()
+# Verifica se existe env local
+if os.path.exists(".env.local"):
+    load_dotenv(".env.local")
 
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY")
