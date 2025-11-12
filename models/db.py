@@ -109,9 +109,9 @@ def get_associados_por_id(assoc_id):
     cursor.execute('''
         SELECT 
             TraCod,
-            TraNom,
-            TraFone,
-            TraEmail
+            TRIM(TraNom) AS TraNom,
+            TRIM(TraFone) AS TraFone,
+            TRIM(TraEmail) AS TraEmail
         FROM TRANSACIONADORES
         WHERE 
             TraCod = ?          
