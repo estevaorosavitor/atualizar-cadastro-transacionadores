@@ -7,7 +7,12 @@
   <script src="{{ url_for('static', filename='js/bootstrap.js') }}"></script>
 </head>
 <body>
-
+  {% if debug_mode %}
+    <div class="alert alert-warning text-center fixed-top m-0 py-2" style="z-index: 2000;">
+      ⚠️ <strong>AMBIENTE DE DESENVOLVIMENTO</strong> — Dados e ações aqui não são reais.
+    </div>
+    <div style="height: 50px;"></div> <!-- Espaço para não cobrir o conteúdo -->
+  {% endif %}
   <!-- Exibição de mensagens flash -->
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
