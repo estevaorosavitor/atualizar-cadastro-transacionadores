@@ -20,7 +20,7 @@ def get_usuario_acesso(usuario):
         INNER JOIN PerfilAcesso AS PP ON P.PerfilAcesso_Id = PP.Id
         WHERE U.UsuCod = ?
             AND U.UsuInativo = 'N' -- Apenas usuário ativo
-            AND PP.Id IN (7, 9, 11, 12, 22) -- 7 BI Diretoria - 9 Gerente Agropecuárias - 11 Consultor Externo - 12 Consultor Interno - 22 acesso total
+            AND PP.Id IN (22, 23) -- 22 acesso master -- 23 acesso por careira
     ''', (usuario,))
     result = cursor.fetchone()
     conn.close()
@@ -42,7 +42,7 @@ def get_usuario(usuario, senha):
         INNER JOIN PerfilAcesso AS PP ON P.PerfilAcesso_Id = PP.Id
         WHERE UsuCod=? AND UsuSenha=?
             AND U.UsuInativo = 'N' -- Apenas usuário ativo
-            AND PP.Id IN (7, 9, 11, 12, 22) -- 7 BI Diretoria - 9 Gerente Agropecuárias - 11 Consultor Externo - 12 Consultor Interno - 22 acesso total
+            AND PP.Id IN (22, 23) -- 22 acesso master -- 23 acesso por careira
         ''', (usuario, senha))
     result = cursor.fetchone()
     conn.close()
