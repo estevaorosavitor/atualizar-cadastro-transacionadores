@@ -113,7 +113,3 @@ http://127.0.0.1:5000/
 git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores.git
 cd atualizar_cadastro_transacionadores
 ```  
-### 1.2. Clonar o repositório do env
-```bash
-git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores_env.git
-```
