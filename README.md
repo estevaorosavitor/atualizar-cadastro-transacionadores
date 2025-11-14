@@ -127,21 +127,3 @@ rm -rf atualizar_cadastro_transacionadores_env
 ```
 
 ---
-
-## 2. Build da imagem Docker
-
-### Primeira vez ou novas dependências:
-```bash
-docker build --no-cache -t atualiza_cadastro_transacionadores:1.0 .
-```
-
-### Apenas alterações no código:
-```bash
-git pull
-```
-```bash
-docker build -t atualiza_cadastro_transacionadores:1.0 .
-```
-
----
-
