@@ -106,10 +106,3 @@ http://127.0.0.1:5000/
 - **Git**
 
 ---
-
-## 1. Preparar o projeto e o arquivo de ambiente  
-### 1.1. Clonar repositório principal 
-```bash
-git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores.git
-cd atualizar_cadastro_transacionadores
-```  
