@@ -10,22 +10,31 @@
   </div>
   <hr>
 
-  <form method="POST" action="{{ url_for('associados_bp.editar', assoc_id=associado.TraCod) }}">
+  <form method="POST" action="{{ url_for('editar_bp.editar', assoc_id=associado.TraCod) }}">
+    
+    <!-- Transacionador -->
     <div class="mb-3">
       <label class="form-label">Transacionador</label>
       <input id="inputNome" type="text" class="form-control" name="inputNome" value="{{ associado.TraCod }} - {{ associado.TraNom }}" readonly>
     </div>
 
+    <!-- Telefone -->
     <div class="mb-3">
       <label class="form-label">Telefone</label>
-      <input id="inputTelefone" type="tel" class="form-control" name="inputTelefone" value="{{ associado.TraFone or '' }}" required>
+      <input id="inputTelefone" type="tel" class="form-control" name="inputTelefone" required>
+      <div class="d-flex form-text">
+        <div class="me-1">Atual: </div>
+        <div id="telefoneHelp">{{ associado.TraFone or '' }}</div>
+      </div>
     </div>
 
+    <!-- e-mail -->
     <div class="mb-3">
       <label class="form-label">Email</label>
-      <input id="inputEmail" type="email" class="form-control" name="inputEmail" value="{{ associado.TraEmail or '' }}">
+      <input id="inputEmail" type="email" class="form-control" name="inputEmail" required>
     </div>
 
+    <!-- Salvar e cancelar -->
     <div class="d-flex justify-content-between">
       <a href="{{ url_for('associados_bp.associados') }}" class="btn btn-secondary">Cancelar</a>
       <button type="submit" class="btn btn-primary">Salvar</button>
@@ -35,11 +44,29 @@
 
 <script>
 $(document).ready(function(){
-  $('#inputTelefone').inputmask({
+  const telefoneMask = {
     mask: ['(99) 9999-9999', '(99) 99999-9999'],
     keepStatic: true
-  });
+  };
+
+  // Aplica no input
+  $('#inputTelefone').inputmask(telefoneMask);
+
+  const telHelp = $('#telefoneHelp');
+  let numero = telHelp.text();
+
+  // Se começar com 0 remover ele
+  if (numero.startsWith('0')) {
+    numero = numero.substring(1);
+  }
+
+  // Atualiza o texto dentro da DIV
+  telHelp.text(numero);
+
+  // Aplica a máscara no texto já tratado
+  Inputmask(telefoneMask).mask('#telefoneHelp');
 });
+
 </script>
 
 
