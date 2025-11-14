@@ -11,7 +11,7 @@ Foi desenvolvido para uso interno e segue boas práticas de organização, versi
 
 ---
 
-# Instalação — Ambiente de Desenvolvimento (Local)
+# Instalação - Ambiente de Desenvolvimento (Local)
 
 ## Requisitos de Sistema
 - **Python 3.13**
@@ -55,7 +55,7 @@ http://127.0.0.1:5000/
 
 ---
 
-# Instalação — Ambiente de Desenvolvimento (Docker)
+# Instalação - Ambiente de Desenvolvimento (Docker)
 
 ## Requisitos de Sistema
 - **Docker**
@@ -99,7 +99,7 @@ http://127.0.0.1:5000/
 
 ---
 
-# Instalação — Ambiente de Produção
+# Instalação - Ambiente de Produção
 
 ## Requisitos de Sistema
 - **Docker**
