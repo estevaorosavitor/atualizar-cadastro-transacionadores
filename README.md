@@ -51,7 +51,7 @@ python app.py
 A aplicação estará disponível em:  
 http://127.0.0.1:5000/
 
-✔ O reload é automático sempre que você salvar qualquer arquivo Python ou HTML.
+O reload é automático sempre que você salvar qualquer arquivo Python ou HTML.
 
 ---
 
