@@ -158,4 +158,3 @@ docker run -p 5000:5000 --env-file .env.prod atualiza_cadastro_transacionadores:
 A aplicação será iniciada em:  
 http://127.0.0.1:5000/
 
----
