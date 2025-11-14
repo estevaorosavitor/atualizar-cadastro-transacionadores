@@ -121,9 +121,3 @@ git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_t
 ```bash
 cp atualizar_cadastro_transacionadores_env/.env.prod .env.prod
 ```
-### 1.4. Remover o repositório auxiliar
-```bash
-rm -rf atualizar_cadastro_transacionadores_env
-```
-
----
