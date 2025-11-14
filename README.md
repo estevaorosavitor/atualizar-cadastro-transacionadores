@@ -117,7 +117,3 @@ cd atualizar_cadastro_transacionadores
 ```bash
 git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores_env.git
 ```
-### 1.3. Copiar o arquivo .env.prod para a raiz do projeto
-```bash
-cp atualizar_cadastro_transacionadores_env/.env.prod .env.prod
-```
