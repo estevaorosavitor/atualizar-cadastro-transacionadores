@@ -16,7 +16,7 @@ Foi desenvolvido para uso interno e segue boas práticas de organização, versi
 ## Requisitos de Sistema
 - **Python 3.13**
 - **Git**
-- Driver ODBC para SQL Server 17 ou 18: https://learn.microsoft.com/pt-br/sql/connect/odbc/download-odbc-driver-for-sql-server
+- teste: https://learn.microsoft.com/pt-br/sql/connect/odbc/download-odbc-driver-for-sql-server
 
 ---
 
