@@ -1,1 +1,1 @@
-<a href="https://learn.microsoft.com/pt-br/sql/connect/odbc/download-odbc-driver-for-sql-server">Driver ODBC para Server (17/18)</a>
+<a href="https://learn.microsoft.com/pt-br//connect/odbc/download-odbc-driver-for--server">Driver ODBC para Server (17/18)</a>
