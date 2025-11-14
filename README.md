@@ -17,7 +17,7 @@ Foi desenvolvido para uso interno e segue boas práticas de organização, versi
 - **Python 3.13**
 - **Git**
 - Driver ODBC para SQL Server 17 ou 18 (copie o link abaixo e cole na barra de endereço do navegador)  
-learn.microsoft.com/pt-br/sql/connect/odbc/download-odbc-driver-for-sql-server
+
 
 ---
 
