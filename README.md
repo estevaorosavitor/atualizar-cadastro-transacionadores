@@ -16,7 +16,7 @@ Foi desenvolvido para uso interno e segue boas práticas de organização, versi
 ## Requisitos de Sistema
 - **Python 3.13**
 - **Git**
-- Driver ODBC para S-Q-L Server 17 ou 18
+- **Driver ODBC para S-Q-L Server 17 ou 18**
 
 ---
 
