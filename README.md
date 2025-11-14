@@ -137,12 +137,20 @@ docker build --no-cache -t atualiza_cadastro_transacionadores:1.0 .
 
 ### Apenas alterações no código:
 ```bash
+git pull
+```
+```bash
 docker build -t atualiza_cadastro_transacionadores:1.0 .
 ```
 
 ---
 
 ## 3. Iniciar o container em produção
+*se o container estiver em execução, parar e depois executar:*
+```bash
+docker stop atualiza_cadastro_transacionadores
+```
+*se o container **não** estiver em execução:*
 ```bash
 docker run -p 5000:5000 --env-file .env.prod atualiza_cadastro_transacionadores:1.0
 ```
