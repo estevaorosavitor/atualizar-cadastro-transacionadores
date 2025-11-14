@@ -1,79 +1,153 @@
+# Atualizar Cadastro de Transacionadores
 
-instalação dev (local)
-    requisitos de sistema
-        Python 3.13
-        Git
-        Driver ODBC para SQL Server 17 ou 18 https://learn.microsoft.com/pt-br/sql/connect/odbc/download-odbc-driver-for-sql-server?view=sql-server-ver17
+Sistema interno desenvolvido para atualização de cadastro dos transacionadores. [Intranet chamado 40716](https://intranet.cooperja.com.br/ti/chamado.php?id_cham=40716)  
+O projeto utiliza **Flask (Python)** e pode ser executado tanto em ambiente **local**, quanto em **Docker** (dev e produção).
 
+---
 
-    - clonar o repositório (terminal bash)
-        'git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores.git'
-        'cd atualizar_cadastro_transacionadores'
- 
-    - criar ambiente virtual e ativar
-        'python -m venv .venv' e depois ativar 'source .venv/scripts/activate'
+## Sobre o Projeto
+Este sistema permite consultar, visualizar e alterar dados dos transacionadores de forma simples e segura.  
+Foi desenvolvido para uso interno e segue boas práticas de organização, versionamento e implantação.
 
-    - instalar as bibliotecas
-        'pip install -r requirements.txt'
+---
 
-    - rodar o projeto com o comando:
-        python app.py
+# Instalação — Ambiente de Desenvolvimento (Local)
 
-Vai estar rodando em local host na porta 5000
-[127.0.0.1:5000](http://127.0.0.1:5000/)
+## Requisitos de Sistema
+- **Python 3.13**
+- **Git**
+- [Driver ODBC para SQL Server 17 ou 18](https://learn.microsoft.com/pt-br/sql/connect/odbc/download-odbc-driver-for-sql-server?view=sql-server-ver17)
 
-Qualquer alteração que for feita basta salvar e o reload é automático.
+---
 
+## 1. Clonar o repositório
+```bash
+git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores.git
+cd atualizar_cadastro_transacionadores
+```
 
-instalação dev (doker)
-    requisitos de sistema
-        docker
-        Git
-    
-    - clonar o repositório (terminal bash)
-        'git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores.git'
+---
 
-    - build da imagem docker:
-        (primeira vez ou sempre que tiver novas dependências de sistemas ou bibliotecas)
-        docker build --no-cache -t atualiza_cadastro_transacionadores:1.0 .
+## 2. Criar e ativar ambiente virtual
+```bash
+python -m venv .venv
+source .venv/scripts/activate   # Windows
+```
 
-        (quando for apenas alterações no código sem novos recursos de sistema ou bibliotecas)
-        docker build -t atualiza_cadastro_transacionadores:1.0 .
+---
 
-        obs: para cada alteração é necesário fazer o build 
+## 3. Instalar dependências
+```bash
+pip install -r requirements.txt
+```
 
-    - iniciar o contâiner
-        docker run -p 5000:5000 --env-file .env.dev atualiza_cadastro_transacionadores:1.0
+---
 
-Vai estar rodando em local host na porta 5000
-[127.0.0.1:5000](http://127.0.0.1:5000/)
+## 4. Executar o projeto
+```bash
+python app.py
+```
 
+A aplicação estará disponível em:  
+http://127.0.0.1:5000/
 
+✔ O reload é automático sempre que você salvar qualquer arquivo Python ou HTML.
 
+---
 
-instalação prod
-    requisitos de sistema
-        docker
-        Git
-    
-    - clonar o repositório sistema e env
-        primeiro - 'git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores.git'
-        depois - git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores_env.git
-        fazer os comandos para copiar o .env.prod do repositório para a raiz do projeto e depois excluir o repositório do env
+# Instalação — Ambiente de Desenvolvimento (Docker)
 
-    - build da imagem docker:
-        (primeira vez ou sempre que tiver novas dependências de sistemas ou bibliotecas)
-        docker build --no-cache -t atualiza_cadastro_transacionadores:1.0 .
+## Requisitos de Sistema
+- **Docker**
+- **Git**
 
-        (quando for apenas alterações no código sem novos recursos de sistema ou bibliotecas)
-        docker build -t atualiza_cadastro_transacionadores:1.0 .
+---
 
-        obs: para cada alteração é necesário fazer o build 
+## 1. Clonar o repositório
+```bash
+git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores.git
+cd atualizar_cadastro_transacionadores
+```
 
-    - iniciar o contâiner
-        docker run -p 5000:5000 --env-file .env.prod atualiza_cadastro_transacionadores:1.0
+---
 
-Vai estar rodando em local host na porta 5000
-[127.0.0.1:5000](http://127.0.0.1:5000/)
+## 2. Build da imagem Docker
 
+### Primeira vez  
+*(ou sempre que houver novas dependências de sistema ou bibliotecas)*  
+```bash
+docker build --no-cache -t atualiza_cadastro_transacionadores:1.0 .
+```
 
+### Alterações apenas no código  
+*(sem novas libs ou dependências de sistema)*  
+```bash
+docker build -t atualiza_cadastro_transacionadores:1.0 .
+```
+
+> **Obs:** sempre que houver alterações, um novo build é obrigatório.
+
+---
+
+## 3. Iniciar o container
+```bash
+docker run -p 5000:5000 --env-file .env.dev atualiza_cadastro_transacionadores:1.0
+```
+
+Disponível em:  
+http://127.0.0.1:5000/
+
+---
+
+# Instalação — Ambiente de Produção
+
+## Requisitos de Sistema
+- **Docker**
+- **Git**
+
+---
+
+## 1. Preparar o projeto e o arquivo de ambiente  
+### 1.1. Clonar repositório principal 
+```bash
+git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores.git
+cd atualizar_cadastro_transacionadores
+```  
+### 1.2. Clonar o repositório do env
+```bash
+git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores_env.git
+```
+### 1.3. Copiar o arquivo .env.prod para a raiz do projeto
+```bash
+cp atualizar_cadastro_transacionadores_env/.env.prod .env.prod
+```
+### 1.4. Remover o repositório auxiliar
+```bash
+rm -rf atualizar_cadastro_transacionadores_env
+```
+
+---
+
+## 2. Build da imagem Docker
+
+### Primeira vez ou novas dependências:
+```bash
+docker build --no-cache -t atualiza_cadastro_transacionadores:1.0 .
+```
+
+### Apenas alterações no código:
+```bash
+docker build -t atualiza_cadastro_transacionadores:1.0 .
+```
+
+---
+
+## 3. Iniciar o container em produção
+```bash
+docker run -p 5000:5000 --env-file .env.prod atualiza_cadastro_transacionadores:1.0
+```
+
+A aplicação será iniciada em:  
+http://127.0.0.1:5000/
+
+---
