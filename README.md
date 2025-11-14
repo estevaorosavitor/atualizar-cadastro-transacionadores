@@ -35,29 +35,3 @@ source .venv/scripts/activate   # Windows
 ```
 
 ---
-
-## 3. Instalar dependências
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## 4. Executar o projeto
-```bash
-python app.py
-```
-
-A aplicação estará disponível em:  
-http://127.0.0.1:5000/
-
-O reload é automático sempre que você salvar qualquer arquivo Python ou HTML.
-
----
-
-# Instalação - Ambiente de Desenvolvimento (Docker)
-
-## Requisitos de Sistema
-- **Docker**
-- **Git**
-
