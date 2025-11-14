@@ -38,7 +38,7 @@
         <td>{{ assoc.TraCod }}</td>
         <td>{{ assoc.TraNom }}</td>
         <td>
-          <a href="{{ url_for('associados_bp.editar', assoc_id=assoc.TraCod) }}" class="btn btn-sm btn-primary">Editar</a>
+          <a href="{{ url_for('editar_bp.editar', assoc_id=assoc.TraCod) }}" class="btn btn-sm btn-primary">Editar</a>
         </td>
       </tr>
       {% endfor %}
