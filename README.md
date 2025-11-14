@@ -78,11 +78,3 @@ cd atualizar_cadastro_transacionadores
 ```bash
 docker build --no-cache -t atualiza_cadastro_transacionadores:1.0 .
 ```
-
-### Alterações apenas no código  
-*(sem novas libs ou dependências de sistema)*  
-```bash
-docker build -t atualiza_cadastro_transacionadores:1.0 .
-```
-
-> **Obs:** sempre que houver alterações, um novo build é obrigatório.
