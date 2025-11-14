@@ -86,23 +86,3 @@ docker build -t atualiza_cadastro_transacionadores:1.0 .
 ```
 
 > **Obs:** sempre que houver alterações, um novo build é obrigatório.
-
----
-
-## 3. Iniciar o container
-```bash
-docker run -p 5000:5000 --env-file .env.dev atualiza_cadastro_transacionadores:1.0
-```
-
-Disponível em:  
-http://127.0.0.1:5000/
-
----
-
-# Instalação - Ambiente de Produção
-
-## Requisitos de Sistema
-- **Docker**
-- **Git**
-
----
