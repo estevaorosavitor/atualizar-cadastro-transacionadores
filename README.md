@@ -1,16 +1,3 @@
-# Atualizar Cadastro de Transacionadores
-
-Sistema interno desenvolvido para atualização de cadastro dos transacionadores. [Intranet chamado 40716](https://intranet.cooperja.com.br/ti/chamado.php?id_cham=40716)  
-O projeto utiliza **Flask (Python)** e pode ser executado tanto em ambiente **local**, quanto em **Docker** (dev e produção).
-
----
-
-## Sobre o Projeto
-Este sistema permite consultar, visualizar e alterar dados dos transacionadores de forma simples e segura.  
-Foi desenvolvido para uso interno e segue boas práticas de organização, versionamento e implantação.
-
----
-
 # Instalação - Ambiente de Desenvolvimento (Local)
 
 ## Requisitos de Sistema
