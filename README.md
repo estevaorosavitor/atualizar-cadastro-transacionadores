@@ -18,6 +18,7 @@ Foi desenvolvido para uso interno e segue boas práticas de organização, versi
 - **Git**
 - Driver ODBC para  Server 17 ou 18 (copie o link abaixo e cole na barra de endereço do navegador)  
 
+# sql
 
 ---
 
