@@ -1,1 +1,1 @@
-- [Driver ODBC para SQL Server 17 ou 18](https://learn.microsoft.com/sql/connect/odbc/download)
+- [Driver ODBC para SQL Server 17 ou 18](https://learn.microsoft.com/)
