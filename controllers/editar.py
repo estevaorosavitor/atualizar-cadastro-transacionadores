@@ -29,10 +29,16 @@ def editar(tra_id):
 
     # Se for POST, atualiza e redireciona
     if request.method == "POST":
+        # telefone
         telefone = apenas_numeros(request.form.get("inputTelefone"))
         if not telefone or len(telefone) not in (10, 11):
             flash("Telefone inválido. Informe DDD + número com 8 ou 9 dígitos.", "danger")
             return redirect(request.url)
+        # Ajuste automático:
+        # Se vier com 10 dígitos adiciona 0 no início
+        if len(telefone) == 10:
+            telefone = "0" + telefone
+        
         email = request.form.get("inputEmail")
 
         try:
