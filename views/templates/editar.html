@@ -31,7 +31,11 @@
     <!-- e-mail -->
     <div class="mb-3">
       <label class="form-label">Email</label>
-      <input id="inputEmail" type="email" class="form-control" name="inputEmail" required>
+      <input id="inputEmail" type="email" class="form-control" name="inputEmail" maxlength="60" required>
+        <div class="d-flex form-text">
+        <div class="me-1">Atual: </div>
+        <div id="emailHelp">{{ transacionadores.TraEmail or '' }}</div>
+      </div>
     </div>
 
     <!-- Salvar e cancelar -->
@@ -43,6 +47,7 @@
 </div>
 
 <script>
+  // Valida telefone
 $(document).ready(function(){
   const telefoneMask = {
     mask: ['(99) 9999-9999', '(99) 99999-9999'],
@@ -65,6 +70,32 @@ $(document).ready(function(){
 
   // Aplica a máscara no texto já tratado
   Inputmask(telefoneMask).mask('#telefoneHelp');
+});
+
+// Valida email
+$(document).ready(function () {
+
+    $("#inputEmail").on("input", function () {
+        let email = $(this).val().toLowerCase();
+
+        // Regras
+        const bloqueado = (
+            email.endsWith("@cooperja") ||
+            email.endsWith("@cooperja.com") ||
+            email.indexOf("@cooperja.") !== -1
+        );
+
+        if (bloqueado) {
+            this.setCustomValidity("Emails @cooperja não são permitidos.");
+        } 
+        else if (email.length > 60) {
+            this.setCustomValidity("O email deve ter no máximo 60 caracteres.");
+        } 
+        else {
+            this.setCustomValidity("");
+        }
+    });
+
 });
 
 </script>

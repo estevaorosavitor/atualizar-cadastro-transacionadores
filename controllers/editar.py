@@ -39,7 +39,25 @@ def editar(tra_id):
         if len(telefone) == 10:
             telefone = "0" + telefone
         
-        email = request.form.get("inputEmail")
+        # email
+        email = request.form.get("inputEmail", "").strip().lower()
+
+        # Valida tamanho
+        if len(email) > 60:
+            flash("O e-mail deve ter no máximo 60 caracteres.", "danger")
+            return redirect(request.url)
+
+        # Bloqueia domínio cooperja
+        if email.endswith("@cooperja") or email.endswith("@cooperja.com") or "@cooperja." in email:
+            flash("Emails @cooperja não são permitidos.", "danger")
+            return redirect(request.url)
+
+        # Validação simples de formato
+        email_regex = r"^[^@]+@[^@]+\.[^@]+$"
+        if not re.match(email_regex, email):
+            flash("E-mail inválido.", "danger")
+            return redirect(request.url)
+
 
         try:
             db.atualiza_cadastro(tra_id, telefone, email)
