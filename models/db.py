@@ -48,7 +48,7 @@ def get_usuario(usuario, senha):
     conn.close()
     return result
 
-def get_associados_por_consultor(cod_consultor, perfil_id=None):
+def get_transacionadores_por_consultor(cod_consultor, perfil_id=None):
     conn = get_connection()
     cursor = conn.cursor()
 
@@ -83,7 +83,7 @@ def get_associados_por_consultor(cod_consultor, perfil_id=None):
     return result
 
 
-def verifica_associado_na_carteira(cod_consultor, assoc_id, perfil_id=None):
+def verifica_transacionadores_na_carteira(cod_consultor, tra_id, perfil_id=None):
     # Se o perfil for 22 libera tudo
     if perfil_id == 22:
         return True
@@ -97,13 +97,13 @@ def verifica_associado_na_carteira(cod_consultor, assoc_id, perfil_id=None):
             ConsultorCod = ? 
             AND ClienteCod = ? 
             AND Ano = YEAR(GETDATE())
-    ''', (cod_consultor, assoc_id))
+    ''', (cod_consultor, tra_id))
     result = cursor.fetchone()
     conn.close()
     return result is not None
 
 
-def get_associados_por_id(assoc_id):
+def get_transacionadores_por_id(tra_id):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute('''
@@ -115,7 +115,7 @@ def get_associados_por_id(assoc_id):
         FROM TRANSACIONADORES
         WHERE 
             TraCod = ?          
-    ''', assoc_id) 
+    ''', tra_id) 
 
     result = cursor.fetchone()
     conn.close()

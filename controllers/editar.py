@@ -1,6 +1,5 @@
 from flask import Blueprint, render_template, redirect, url_for, session, request, jsonify, flash
 from models import db
-from math import ceil
 import re
 
 editar_bp = Blueprint("editar_bp", __name__)
@@ -9,8 +8,8 @@ editar_bp = Blueprint("editar_bp", __name__)
 def apenas_numeros(valor):
     return re.sub(r'\D', '', valor or "")
 
-@editar_bp.route("/associados/editar/<int:assoc_id>", methods=["POST", "GET"])
-def editar(assoc_id):
+@editar_bp.route("/transacionadores/editar/<int:tra_id>", methods=["POST", "GET"])
+def editar(tra_id):
     if "consultor_id" not in session:
         return redirect(url_for("login_bp.login"))
     
@@ -18,15 +17,15 @@ def editar(assoc_id):
     perfil_id = session.get("perfil_id")
 
     #  Verifica se o associado pertence à carteira do consultor logado
-    if not db.verifica_associado_na_carteira(consultor_id, assoc_id, perfil_id):
+    if not db.verifica_transacionadores_na_carteira(consultor_id, tra_id, perfil_id):
         flash("Você não tem permissão para editar este associado.", "danger")
-        return redirect(url_for("associados_bp.associados"))
+        return redirect(url_for("transacionadores_bp.transacionadores"))
 
     # Busca o associado pelo ID
-    associado = db.get_associados_por_id(assoc_id)
-    if not associado:
+    transacionadores = db.get_transacionadores_por_id(tra_id)
+    if not transacionadores:
         flash("Associado não encontrado.", "danger")
-        return redirect(url_for("associados_bp.associados"))
+        return redirect(url_for("transacionadores_bp.transacionadores"))
 
     # Se for POST, atualiza e redireciona
     if request.method == "POST":
@@ -37,11 +36,11 @@ def editar(assoc_id):
         email = request.form.get("inputEmail")
 
         try:
-            db.atualiza_cadastro(assoc_id, telefone, email)
+            db.atualiza_cadastro(tra_id, telefone, email)
             flash("Cadastro atualizado com sucesso!", "success")
-            return redirect(url_for("associados_bp.associados"))
+            return redirect(url_for("transacionadores_bp.transacionadores"))
         except Exception as e:
             flash(f"Erro ao atualizar: {e}", "danger")
 
     # Se for GET, exibe o formulário
-    return render_template("editar.html", associado=associado)
+    return render_template("editar.html", transacionadores=transacionadores)

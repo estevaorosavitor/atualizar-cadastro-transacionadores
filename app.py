@@ -1,7 +1,7 @@
 from flask import Flask
 from config import Config
 from controllers.login import login_bp
-from controllers.associados import associados_bp
+from controllers.transacionadores import transacionadores_bp
 from controllers.editar import editar_bp
 
 app = Flask(__name__, template_folder="views/templates", static_folder="views/static")
@@ -15,7 +15,7 @@ def inject_debug_flag():
 
 # Registra os controladores
 app.register_blueprint(login_bp)
-app.register_blueprint(associados_bp)
+app.register_blueprint(transacionadores_bp)
 app.register_blueprint(editar_bp)
 
 if __name__ == "__main__":

@@ -10,12 +10,12 @@
   </div>
   <hr>
 
-  <form method="POST" action="{{ url_for('editar_bp.editar', assoc_id=associado.TraCod) }}">
+  <form method="POST" action="{{ url_for('editar_bp.editar', tra_id=transacionadores.TraCod) }}">
     
     <!-- Transacionador -->
     <div class="mb-3">
       <label class="form-label">Transacionador</label>
-      <input id="inputNome" type="text" class="form-control" name="inputNome" value="{{ associado.TraCod }} - {{ associado.TraNom }}" readonly>
+      <input id="inputNome" type="text" class="form-control" name="inputNome" value="{{ transacionadores.TraCod }} - {{ transacionadores.TraNom }}" readonly>
     </div>
 
     <!-- Telefone -->
@@ -24,7 +24,7 @@
       <input id="inputTelefone" type="tel" class="form-control" name="inputTelefone" required>
       <div class="d-flex form-text">
         <div class="me-1">Atual: </div>
-        <div id="telefoneHelp">{{ associado.TraFone or '' }}</div>
+        <div id="telefoneHelp">{{ transacionadores.TraFone or '' }}</div>
       </div>
     </div>
 
@@ -36,7 +36,7 @@
 
     <!-- Salvar e cancelar -->
     <div class="d-flex justify-content-between">
-      <a href="{{ url_for('associados_bp.associados') }}" class="btn btn-secondary">Cancelar</a>
+      <a href="{{ url_for('transacionadores_bp.transacionadores') }}" class="btn btn-secondary">Cancelar</a>
       <button type="submit" class="btn btn-primary">Salvar</button>
     </div>
   </form>

@@ -24,7 +24,7 @@ def login():
         session["consultor_nome"] = user[1]
         session["consultor_usuario"] = user[2]
         session["perfil_id"] = user[4]
-        return redirect(url_for("associados_bp.associados"))
+        return redirect(url_for("transacionadores_bp.transacionadores"))
     
     return render_template("login.html")
 

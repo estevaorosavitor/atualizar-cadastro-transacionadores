@@ -1,12 +1,11 @@
 from flask import Blueprint, render_template, redirect, url_for, session, request, jsonify, flash
 from models import db
 from math import ceil
-import re
 
-associados_bp = Blueprint("associados_bp", __name__)
+transacionadores_bp = Blueprint("transacionadores_bp", __name__)
 
-@associados_bp.route("/associados")
-def associados():
+@transacionadores_bp.route("/transacionadores")
+def transacionadores():
     if "consultor_id" not in session:
         return redirect(url_for("login_bp.login"))
 
@@ -14,8 +13,8 @@ def associados():
     nome = session.get("consultor_nome", "")
     perfil_id = session.get("perfil_id", None)
 
-    # Pega todos os associados (lista normal)
-    associados = db.get_associados_por_consultor(consultor_id, perfil_id) or []
+    # Pega todos os transacionadores (lista normal)
+    transacionadores = db.get_transacionadores_por_consultor(consultor_id, perfil_id) or []
 
     # Filtro de pesquisa (tratando dicts e objetos)
     def _get(a, field):
@@ -26,20 +25,20 @@ def associados():
 
     termo_busca = request.args.get("buscar", "").strip().lower()
     if termo_busca:
-        associados = [
-            a for a in associados
+        transacionadores = [
+            a for a in transacionadores
             if termo_busca in _get(a, "TraCod") or termo_busca in _get(a, "TraNom")
         ]
 
     # Paginação
     page = request.args.get("page", 1, type=int)
     per_page = 20  # quantidade por página
-    total = len(associados)
+    total = len(transacionadores)
     total_pages = ceil(total / per_page) if total > 0 else 1
 
     start = (page - 1) * per_page
     end = start + per_page
-    associados_page = associados[start:end]
+    transacionadores_page = transacionadores[start:end]
 
     # Define faixa de páginas visíveis
     start_page = max(1, page - 2)
@@ -58,8 +57,8 @@ def associados():
     }
 
     return render_template(
-        "associados.html",
-        associados=associados_page,
+        "transacionadores.html",
+        transacionadores=transacionadores_page,
         nome=nome,
         pagination=pagination,
         termo_busca=termo_busca
