@@ -4,6 +4,13 @@ from math import ceil
 
 transacionadores_bp = Blueprint("transacionadores_bp", __name__)
 
+# Filtro de pesquisa (tratando dicts e objetos)
+def _get(a, field):
+    # retorna string (lower) do campo, lidando com dicts e objetos
+    if isinstance(a, dict):
+        return str(a.get(field, "")).lower()
+    return str(getattr(a, field, "") or "").lower()
+
 @transacionadores_bp.route("/transacionadores")
 def transacionadores():
     if "consultor_id" not in session:
@@ -16,19 +23,24 @@ def transacionadores():
     # Pega todos os transacionadores (lista normal)
     transacionadores = db.get_transacionadores_por_consultor(consultor_id, perfil_id) or []
 
-    # Filtro de pesquisa (tratando dicts e objetos)
-    def _get(a, field):
-        # retorna string (lower) do campo, lidando com dicts e objetos
-        if isinstance(a, dict):
-            return str(a.get(field, "")).lower()
-        return str(getattr(a, field, "") or "").lower()
 
     termo_busca = request.args.get("buscar", "").strip().lower()
     if termo_busca:
-        transacionadores = [
-            a for a in transacionadores
-            if termo_busca in _get(a, "TraCod") or termo_busca in _get(a, "TraNom")
-        ]
+        # Divide em palavras
+        termos = termo_busca.split()
+
+        def combina(a):
+        
+            nome = _get(a, "TraNom")
+            codigo = _get(a, "TraCod")
+
+            # cada termo deve aparecer em nome ou código
+            return all(
+                t in nome or t in codigo
+                for t in termos
+            )
+        
+        transacionadores = [a for a in transacionadores if combina(a)]
 
     # Paginação
     page = request.args.get("page", 1, type=int)

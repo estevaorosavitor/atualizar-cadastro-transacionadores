@@ -12,10 +12,11 @@
   <hr>
 
  <!-- Barra de pesquisa -->
-  <form method="get" action="{{ url_for('transacionadores_bp.transacionadores') }}" class="mb-3 d-flex" role="search">
+  <form id="formBusca" method="get" action="{{ url_for('transacionadores_bp.transacionadores') }}" class="mb-3 d-flex" role="search">
     <input
       type="search"
       name="buscar"
+      id="buscar"
       value="{{ request.args.get('buscar', '') }}"
       class="form-control me-2"
       placeholder="Filtrar por nome ou código..."
@@ -32,7 +33,7 @@
         <th>Ações</th>
       </tr>
     </thead>
-    <tbody>
+    <tbody id="tabelaResultados">
       {% for tra_id in transacionadores %}
       <tr>
         <td>{{ tra_id.TraCod }}</td>
@@ -96,8 +97,4 @@
 
 </div>
 
-
-
-        
 {% endblock %}
-
