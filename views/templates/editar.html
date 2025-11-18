@@ -38,6 +38,50 @@
       </div>
     </div>
 
+    <!-- CEP -->
+    <div class="mb-3">
+      <label class="form-label">CEP</label>
+      <input id="inputCEP" type="text" class="form-control" name="inputCEP" maxlength="8" required>
+      <div id="cepMensagem" class="form-text text-danger"></div>
+    </div>
+
+    <!-- Estado -->
+    <div class="mb-3">
+      <label class="form-label">Estado</label>
+      <input id="inputEstado" type="text" class="form-control" name="inputEstado" readonly>
+    </div>
+
+    <!-- Cidade -->
+    <div class="mb-3">
+      <label class="form-label">Cidade</label>
+      <input id="inputCidade" type="text" class="form-control" name="inputCidade" readonly>
+    </div>
+
+    <!-- Bairro -->
+    <div class="mb-3">
+      <label class="form-label">Bairro</label>
+      <input id="inputBairro" type="text" class="form-control" name="inputBairro" required>
+    </div>
+
+    <!-- Rua -->
+    <div class="mb-3">
+      <label class="form-label">Rua</label>
+      <input id="inputRua" type="text" class="form-control" name="inputRua" required>
+    </div>
+
+    <!-- Número -->
+    <div class="mb-3">
+      <label class="form-label">Número</label>
+      <input id="inputNumero" type="text" class="form-control" name="inputNumero" required>
+    </div>
+
+    <!-- Complemento -->
+    <div class="mb-3">
+      <label class="form-label">Complemento</label>
+      <input id="inputComplemento" type="text" class="form-control" name="inputComplemento">
+    </div>
+
+
     <!-- Salvar e cancelar -->
     <div class="d-flex justify-content-between">
       <a href="{{ url_for('transacionadores_bp.transacionadores') }}" class="btn btn-secondary">Cancelar</a>
@@ -94,6 +138,41 @@ $(document).ready(function () {
         else {
             this.setCustomValidity("");
         }
+    });
+
+});
+
+// Buscar cep
+$(document).ready(function () {
+
+    $("#inputCEP").on("blur", function () {
+
+        let cep = $(this).val().trim();
+        $("#cepMensagem").text("");  
+
+        if (cep.length !== 8) {
+            $("#cepMensagem").text("CEP deve ter 8 dígitos.");
+            return;
+        }
+
+        $.ajax({
+            url: "/buscar_cep",  // sua rota Flask
+            method: "POST",
+            data: { cep: cep },
+            success: function (resp) {
+                if (resp.encontrado) {
+                    $("#inputEstado").val(resp.estado);
+                    $("#inputCidade").val(resp.cidade);
+                } else {
+                    $("#cepMensagem").text("CEP não cadastrado.");
+                    $("#inputEstado").val("");
+                    $("#inputCidade").val("");
+                }
+            },
+            error: function () {
+                $("#cepMensagem").text("Erro ao consultar CEP.");
+            }
+        });
     });
 
 });
