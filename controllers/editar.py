@@ -95,3 +95,20 @@ def editar(tra_id):
 
     # Se for GET, exibe o formulário
     return render_template("editar.html", transacionadores=transacionadores)
+
+
+@editar_bp.route("/buscar_cep", methods=["POST"])
+def buscar_cep():
+    cep = request.form.get("cep")
+
+    dados = db.get_cep(cep)
+
+    if not dados:
+        return jsonify({"encontrado": False})
+
+    return jsonify({
+        "encontrado": True,
+        "estado": dados.estado,
+        "cidade": dados.municipioNome,
+        "uf": dados.uf
+    })
