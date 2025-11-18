@@ -154,8 +154,8 @@ def get_cep(cep):
         SELECT
             C.CepCod AS cep,
             C.EstCod AS uf,
-            E.EstNom AS estado,
-            M.MunNom AS municipioNome,
+            TRIM(E.EstNom) AS estado,
+            TRIM(M.MunNom) AS municipioNome,
             M.MunCod AS municipioCodigo
         FROM CADCEP AS C
         LEFT JOIN MUNICIPIOS AS M ON M.MunCod = C.MunCod
@@ -165,3 +165,15 @@ def get_cep(cep):
     row = cursor.fetchone()
     conn.close()
     return row
+
+def inserir_dados_endereco(tra_cod, usuario, cep, estado, municipio, bairro, rua, numero, complemento=None):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute('''
+        INSERT INTO dev_interno.dbo.atzCadastroTransacionadores 
+            (Usuario, TraCod, Cep, EstadoCod, MunicipioCod, Bairro, Rua, Numero, Complemento)
+        VALUES
+            (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ''', (usuario, tra_cod, cep, estado, municipio, bairro, rua, numero, complemento))
+    conn.commit()
+    conn.close()
