@@ -41,7 +41,7 @@
     <!-- CEP -->
     <div class="mb-3">
       <label class="form-label">CEP</label>
-      <input id="inputCEP" type="text" class="form-control" name="inputCEP" maxlength="8" required>
+      <input id="inputCep" type="text" class="form-control" name="inputCep" maxlength="8" required>
       <div id="cepMensagem" class="form-text text-danger"></div>
     </div>
 
@@ -49,38 +49,39 @@
     <div class="mb-3">
       <label class="form-label">Estado</label>
       <input id="inputEstado" type="text" class="form-control" name="inputEstado" readonly>
+      <input type="hidden" id="inputEstadoCod" name="inputEstadoCod">
     </div>
 
     <!-- Cidade -->
     <div class="mb-3">
       <label class="form-label">Cidade</label>
       <input id="inputCidade" type="text" class="form-control" name="inputCidade" readonly>
+      <input type="hidden" id="inputMunicipioCod" name="inputMunicipioCod">
     </div>
 
     <!-- Bairro -->
     <div class="mb-3">
       <label class="form-label">Bairro</label>
-      <input id="inputBairro" type="text" class="form-control" name="inputBairro" required>
+      <input id="inputBairro" type="text" class="form-control" name="inputBairro" maxlength="40" required>
     </div>
 
     <!-- Rua -->
     <div class="mb-3">
       <label class="form-label">Rua</label>
-      <input id="inputRua" type="text" class="form-control" name="inputRua" required>
+      <input id="inputRua" type="text" class="form-control" name="inputRua" maxlength="50" required>
     </div>
 
     <!-- Número -->
     <div class="mb-3">
       <label class="form-label">Número</label>
-      <input id="inputNumero" type="text" class="form-control" name="inputNumero" required>
+      <input id="inputNumero" type="text" class="form-control" name="inputNumero" maxlength="6" required>
     </div>
 
     <!-- Complemento -->
     <div class="mb-3">
       <label class="form-label">Complemento</label>
-      <input id="inputComplemento" type="text" class="form-control" name="inputComplemento">
+      <input id="inputComplemento" type="text" class="form-control" name="inputComplemento" maxlength="15">
     </div>
-
 
     <!-- Salvar e cancelar -->
     <div class="d-flex justify-content-between">
@@ -142,10 +143,10 @@ $(document).ready(function () {
 
 });
 
-// Buscar cep
+// Buscar cep e atualiza inputs
 $(document).ready(function () {
 
-    $("#inputCEP").on("blur", function () {
+    $("#inputCep").on("blur", function () {
 
         let cep = $(this).val().trim();
         $("#cepMensagem").text("");  
@@ -156,13 +157,19 @@ $(document).ready(function () {
         }
 
         $.ajax({
-            url: "/buscar_cep",  // sua rota Flask
+            url: "/buscar_cep",
             method: "POST",
             data: { cep: cep },
             success: function (resp) {
                 if (resp.encontrado) {
+                  
+                    // Visiveis
                     $("#inputEstado").val(resp.estado);
                     $("#inputCidade").val(resp.cidade);
+                    // Ocultos
+                    $("#inputEstadoCod").val(resp.uf);
+                    $("#inputMunicipioCod").val(resp.municipioCodigo);
+
                 } else {
                     $("#cepMensagem").text("CEP não cadastrado.");
                     $("#inputEstado").val("");
