@@ -117,9 +117,9 @@ def get_transacionadores_por_id(tra_id):
             TraCod = ?          
     ''', tra_id) 
 
-    result = cursor.fetchone()
+    result = dict_from_cursor(cursor)
     conn.close()
-    return result
+    return result[0] if result else None
 
 
 def atualiza_cadastro(tra_cod, telefone, email):
@@ -135,4 +135,14 @@ def atualiza_cadastro(tra_cod, telefone, email):
     conn.close()
 
 
-    
+def registrar_log_transacionador(tra_cod, usuario, alteracao):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute('''
+        INSERT INTO LOGALTTRANSACIONADOR 
+            (LogTraDataHora, LogTraTerminal, LogTraUsuario, TraCod, LogTraAlteracao)
+        VALUES
+            (GETDATE(), 'ATZ_CAD_TRA_WEB', ?, ?, ?)
+    ''', (usuario, tra_cod, alteracao))
+    conn.commit()
+    conn.close()
