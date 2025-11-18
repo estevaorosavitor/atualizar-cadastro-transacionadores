@@ -59,8 +59,35 @@ def editar(tra_id):
             return redirect(request.url)
 
 
+        # Pegar valores antigos
+        original_fone = transacionadores["TraFone"]
+        original_email = transacionadores["TraEmail"]
+
+        alteracoes = []
+
+        # Verifica alteração no TELEFONE
+        if (original_fone or "") != telefone:
+            alteracoes.append(
+                f"Alterado campo TELEFONE: Valor Original = {original_fone or ''}, Valor Novo = {telefone}"
+            )
+
+        # Verifica alteração no EMAIL
+        if (original_email or "") != email:
+            alteracoes.append(
+                f"Alterado campo EMAIL: Valor Original = {original_email or ''}, Valor Novo = {email}"
+            )
+
         try:
+             # Atualiza no banco
             db.atualiza_cadastro(tra_id, telefone, email)
+
+            # Pegar usuário logado
+            usuario = session.get("consultor_usuario") 
+            
+            # Registra logs
+            for alt in alteracoes:
+                db.registrar_log_transacionador(tra_id, usuario, alt)
+
             flash("Cadastro atualizado com sucesso!", "success")
             return redirect(url_for("transacionadores_bp.transacionadores"))
         except Exception as e:
