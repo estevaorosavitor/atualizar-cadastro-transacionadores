@@ -146,3 +146,22 @@ def registrar_log_transacionador(tra_cod, usuario, alteracao):
     ''', (usuario, tra_cod, alteracao))
     conn.commit()
     conn.close()
+
+def get_cep(cep):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute('''
+        SELECT
+            C.CepCod AS cep,
+            C.EstCod AS uf,
+            E.EstNom AS estado,
+            M.MunNom AS municipioNome,
+            M.MunCod AS municipioCodigo
+        FROM CADCEP AS C
+        LEFT JOIN MUNICIPIOS AS M ON M.MunCod = C.MunCod
+        LEFT JOIN ESTADOS AS E ON E.PaiCod = M.PaiCod AND E.EstCod = M.EstCod
+        WHERE C.PaiCod = 'BRA' AND LEN(C.CepCod) = 8 AND C.CepCod = ?
+    ''', (cep,))
+    row = cursor.fetchone()
+    conn.close()
+    return row
