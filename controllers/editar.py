@@ -57,7 +57,53 @@ def editar(tra_id):
         if not re.match(email_regex, email):
             flash("E-mail inválido.", "danger")
             return redirect(request.url)
+        
+        # Validação de caracteres especiais
+        if re.search(r'[<>\s\'"]', email):
+            flash("Caractere inválido no e-mail.", "danger")
+            return redirect(request.url)
 
+
+        # Endereço
+        cep = apenas_numeros(request.form.get("inputCep"))
+        # Validação do CEP
+        if not cep or len(cep) != 8:
+            flash("CEP inválido. Informe um CEP com 8 dígitos.", "danger")
+            return redirect(request.url)
+        
+        estado_cod = request.form.get("inputEstadoCod")
+        municipio_cod = request.form.get("inputMunicipioCod")
+        # Validação se município e estado existem no retorno do CEP
+        valida = db.get_cep(cep)
+        if not valida or str(valida.uf) != str(estado_cod) or str(valida.municipioCodigo) != str(municipio_cod):
+            flash("Dados de CEP inconsistentes.", "danger")
+            return redirect(request.url)
+
+        
+        bairro = request.form.get("inputBairro", "").strip()
+        if not bairro or len(bairro) > 40:
+            flash("Preencha bairro com no máximo 40 caracteres.")
+            return redirect(request.url)
+        
+        rua = request.form.get("inputRua", "").strip()
+        if not rua or len(rua) > 50:
+            flash("Preencha rua com no máximo 50 caracteres")
+            return redirect(request.url)
+        
+        numero = request.form.get("inputNumero", "").strip()
+        if not numero or len(numero) > 6:
+            flash("Preencha número com no máximo 6 caracteres.")
+            return redirect(request.url)
+        
+        complemento = request.form.get("inputComplemento", "").strip()
+        if len(complemento) > 15:
+            flash("Complemento não pode ultrapassar 15 caracteres.")
+            return redirect(request.url)
+        
+        proibidos = r'[<>"]'
+        if re.search(proibidos, bairro + rua + numero + (complemento or "")):
+            flash("Caractere inválido no endereço.", "danger")
+            return redirect(request.url)
 
         # Pegar valores antigos
         original_fone = transacionadores["TraFone"]
@@ -84,6 +130,20 @@ def editar(tra_id):
             # Pegar usuário logado
             usuario = session.get("consultor_usuario") 
             
+            # Inserir dados de endereço
+            db.inserir_dados_endereco(
+                tra_cod=tra_id,
+                usuario=usuario,
+                cep=cep,
+                estado=estado_cod,
+                municipio=municipio_cod,
+                bairro=bairro,
+                rua=rua,
+                numero=numero,
+                complemento=complemento
+            )
+
+
             # Registra logs
             for alt in alteracoes:
                 db.registrar_log_transacionador(tra_id, usuario, alt)
@@ -91,7 +151,7 @@ def editar(tra_id):
             flash("Cadastro atualizado com sucesso!", "success")
             return redirect(url_for("transacionadores_bp.transacionadores"))
         except Exception as e:
-            flash(f"Erro ao atualizar: {e}", "danger")
+            flash("Erro inesperado ao atualizar. Contate o TI.", "danger")
 
     # Se for GET, exibe o formulário
     return render_template("editar.html", transacionadores=transacionadores)
@@ -110,5 +170,6 @@ def buscar_cep():
         "encontrado": True,
         "estado": dados.estado,
         "cidade": dados.municipioNome,
-        "uf": dados.uf
+        "uf": dados.uf,
+        "municipioCodigo": dados.municipioCodigo
     })
