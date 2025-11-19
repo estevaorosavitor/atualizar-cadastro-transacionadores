@@ -64,6 +64,7 @@ def get_transacionadores_por_consultor(cod_consultor, perfil_id=None):
                 WHERE 
                     TraSit = 1 -- ativo
                     AND C.Ano = YEAR(GETDATE()) --carteira do ano atual  
+                ORDER BY TraNom ASC
             ''')
     else:
         cursor.execute('''
@@ -76,7 +77,8 @@ def get_transacionadores_por_consultor(cod_consultor, perfil_id=None):
             WHERE 
                 C.ConsultorCod = ?
                 AND TraSit = 1 -- ativo
-                AND C.Ano = YEAR(GETDATE()) --carteira do ano atual  
+                AND C.Ano = YEAR(GETDATE()) --carteira do ano atual
+            ORDER BY TraNom ASC
         ''', cod_consultor) 
     result = dict_from_cursor(cursor)
     conn.close()

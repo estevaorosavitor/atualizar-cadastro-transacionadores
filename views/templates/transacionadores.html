@@ -11,25 +11,20 @@
   </div>
   <hr>
 
- <!-- Barra de pesquisa -->
-  <form id="formBusca" method="get" action="{{ url_for('transacionadores_bp.transacionadores') }}" class="mb-3 d-flex" role="search">
-    <input
-      type="search"
-      name="buscar"
-      id="buscar"
-      value="{{ request.args.get('buscar', '') }}"
-      class="form-control me-2"
-      placeholder="Filtrar por nome ou código..."
-    >
+  <!-- Barra de pesquisa -->
+  <form id="formBusca" method="get" action="{{ url_for('transacionadores_bp.transacionadores') }}" class="mb-3 d-flex"
+    role="search">
+    <input type="search" name="buscar" id="buscar" value="{{ request.args.get('buscar', '') }}"
+      class="form-control me-2" placeholder="Filtrar por nome ou código...">
     <button class="btn btn-outline-primary" type="submit">Pesquisar</button>
   </form>
 
-{% if transacionadores %}
+  {% if transacionadores %}
   <table class="table table-bordered table-striped">
     <thead class="table-dark">
       <tr>
-        <th>Código</th>
-        <th>Nome</th>
+        <th class="sortable" data-col="0">Código</th>
+        <th class="sortable" data-col="1">Nome</th>
         <th>Ações</th>
       </tr>
     </thead>
@@ -47,54 +42,106 @@
   </table>
 
   <!-- Paginação -->
- {% if pagination.pages > 1 %}
-<nav aria-label="Navegação de páginas">
-  <ul class="pagination justify-content-center">
+  {% if pagination.pages > 1 %}
+  <nav aria-label="Navegação de páginas">
+    <ul class="pagination justify-content-center">
 
-    <!-- Botão "Anterior" -->
-    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
-      <a class="page-link" href="{{ url_for('transacionadores_bp.transacionadores', page=pagination.prev_num, buscar=termo_busca) }}">Anterior</a>
-    </li>
+      <!-- Botão "Anterior" -->
+      <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+        <a class="page-link"
+          href="{{ url_for('transacionadores_bp.transacionadores', page=pagination.prev_num, buscar=termo_busca) }}">Anterior</a>
+      </li>
 
-    {% set start_page = pagination.start_page %}
-    {% set end_page = pagination.end_page %}    
+      {% set start_page = pagination.start_page %}
+      {% set end_page = pagination.end_page %}
 
-    {% if start_page > 1 %}
+      {% if start_page > 1 %}
       <li class="page-item">
-        <a class="page-link" href="{{ url_for('transacionadores_bp.transacionadores', page=1,  buscar=termo_busca) }}">{{ 1 }}</a>
+        <a class="page-link"
+          href="{{ url_for('transacionadores_bp.transacionadores', page=1,  buscar=termo_busca) }}">{{ 1 }}</a>
       </li>
       {% if start_page > 2 %}
-        <li class="page-item disabled"><span class="page-link">...</span></li>
+      <li class="page-item disabled"><span class="page-link">...</span></li>
       {% endif %}
-    {% endif %}
+      {% endif %}
 
-    {% for p in range(start_page, end_page + 1) %}
+      {% for p in range(start_page, end_page + 1) %}
       <li class="page-item {% if p == pagination.page %}active{% endif %}">
-        <a class="page-link" href="{{ url_for('transacionadores_bp.transacionadores', page=p, buscar=termo_busca) }}">{{ p }}</a>
+        <a class="page-link" href="{{ url_for('transacionadores_bp.transacionadores', page=p, buscar=termo_busca) }}">{{
+          p }}</a>
       </li>
-    {% endfor %}
+      {% endfor %}
 
-    {% if end_page < pagination.pages %}
-      {% if end_page < pagination.pages - 1 %}
-        <li class="page-item disabled"><span class="page-link">...</span></li>
-      {% endif %}
-      <li class="page-item">
-        <a class="page-link" href="{{ url_for('transacionadores_bp.transacionadores', page=pagination.pages, buscar=termo_busca) }}">{{ pagination.pages }}</a>
-      </li>
-    {% endif %}
+      {% if end_page < pagination.pages %} {% if end_page < pagination.pages - 1 %} <li class="page-item disabled"><span
+          class="page-link">...</span></li>
+        {% endif %}
+        <li class="page-item">
+          <a class="page-link"
+            href="{{ url_for('transacionadores_bp.transacionadores', page=pagination.pages, buscar=termo_busca) }}">{{
+            pagination.pages }}</a>
+        </li>
+        {% endif %}
 
-    <!-- Botão "Próximo" -->
-    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
-      <a class="page-link" href="{{ url_for('transacionadores_bp.transacionadores', page=pagination.next_num, buscar=termo_busca) }}">Próximo</a>
-    </li>
+        <!-- Botão "Próximo" -->
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+          <a class="page-link"
+            href="{{ url_for('transacionadores_bp.transacionadores', page=pagination.next_num, buscar=termo_busca) }}">Próximo</a>
+        </li>
 
-  </ul>
-</nav>
-{% endif %}
-{% else %}
+    </ul>
+  </nav>
+  {% endif %}
+  {% else %}
   <p class="text-muted">Nenhum transacionadore encontrado.</p>
-{% endif %}
+  {% endif %}
 
 </div>
+<script>
+  $(document).ready(function () {
+
+    $("th.sortable").css("cursor", "pointer");
+
+    $("th.sortable").each(function () {
+      $(this).data("order", "asc");  // ordem inicial
+    });
+
+    $("th.sortable").on("click", function () {
+      let th = $(this);
+      let colunaIndex = th.data("col");
+      let ordem = th.data("order");
+      let tbody = $("table tbody");
+
+      let linhas = tbody.find("tr").get();
+
+      linhas.sort(function (a, b) {
+        let aText = $(a).children("td").eq(colunaIndex).text().trim();
+        let bText = $(b).children("td").eq(colunaIndex).text().trim();
+
+        // Tenta converter para número
+        let aNum = parseFloat(aText.replace(",", "."));
+        let bNum = parseFloat(bText.replace(",", "."));
+
+        let isNumber = !isNaN(aNum) && !isNaN(bNum);
+
+        if (isNumber) {
+          return ordem === "asc" ? aNum - bNum : bNum - aNum;
+        } else {
+          return ordem === "asc"
+            ? aText.localeCompare(bText)
+            : bText.localeCompare(aText);
+        }
+      });
+
+      // Inverte ordem para o próximo clique
+      th.data("order", ordem === "asc" ? "desc" : "asc");
+
+      // Reinsere as linhas ordenadas
+      $.each(linhas, function (index, row) {
+        tbody.append(row);
+      });
+    });
+
+  });
+</script>
 
 {% endblock %}
