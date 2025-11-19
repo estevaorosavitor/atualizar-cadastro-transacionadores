@@ -131,7 +131,7 @@ def atualiza_cadastro(tra_cod, telefone, email, usuario):
             TraEmail = ?,
             TraDatAlteracao = GETDATE(), 
             TraUsuCod = ?,
-            TraWrkNom = 'ATZ_WEB'
+            TraWrkNom = 'ATZCADTRA'
         WHERE TraCod = ?
     ''', (telefone, email, usuario, tra_cod))
     conn.commit()
@@ -145,7 +145,7 @@ def registrar_log_transacionador(tra_cod, usuario, alteracao):
         INSERT INTO LOGALTTRANSACIONADOR 
             (LogTraDataHora, LogTraTerminal, LogTraUsuario, TraCod, LogTraAlteracao)
         VALUES
-            (GETDATE(), 'ATZ_CAD_TRA_WEB', ?, ?, ?)
+            (GETDATE(), 'ATZCADTRA', ?, ?, ?)
     ''', (usuario, tra_cod, alteracao))
     conn.commit()
     conn.close()
