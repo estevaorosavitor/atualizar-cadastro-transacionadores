@@ -150,7 +150,7 @@ def editar(tra_id):
 
             flash("Cadastro atualizado com sucesso!", "success")
             return redirect(url_for("transacionadores_bp.transacionadores"))
-        except Exception as e:
+        except Exception:
             flash("Erro inesperado ao atualizar. Contate o TI.", "danger")
 
     # Se for GET, exibe o formulário
