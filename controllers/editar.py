@@ -148,7 +148,7 @@ def editar(tra_id):
             for alt in alteracoes:
                 db.registrar_log_transacionador(tra_id, usuario, alt)
 
-            flash("Cadastro atualizado com sucesso!", "success")
+            flash(f"Cadastro atualizado com sucesso!<br>{tra_id} - {transacionadores["TraNom"]}", "success")
             return redirect(url_for("transacionadores_bp.transacionadores"))
         except Exception:
             flash("Erro inesperado ao atualizar. Contate o TI.", "danger")

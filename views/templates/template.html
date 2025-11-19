@@ -19,19 +19,40 @@
     <div style="height: 50px;"></div> 
   {% endif %}
 
-  <!-- Exibição de mensagens flash -->
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-      <div class="container mt-3">
-        {% for category, message in messages %}
-          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-          </div>
-        {% endfor %}
+  <!-- Modal para Flash Messages -->
+  <div class="modal fade" id="flashModal" tabindex="-1" aria-labelledby="flashModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="flashModalLabel">Aviso</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="flashModalMessage">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+        </div>
       </div>
-    {% endif %}
-  {% endwith %}
+    </div>
+  </div>
+
+  <!-- Exibição de mensagens flash -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <script>
+      $(document).ready(function () {
+        const modal = new bootstrap.Modal($('#flashModal'));
+        $('#flashModalMessage').html(`
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} m-0">{{ message|safe }}</div>
+          {% endfor %}
+        `);
+        modal.show();
+      });
+    </script>
+  {% endif %}
+{% endwith %}
+
 
   <!-- Conteúdo principal -->
   {% block conteudo %}{% endblock %}
