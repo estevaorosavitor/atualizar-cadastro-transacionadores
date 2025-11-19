@@ -124,12 +124,12 @@ def editar(tra_id):
             )
 
         try:
-             # Atualiza no banco
-            db.atualiza_cadastro(tra_id, telefone, email)
-
             # Pegar usuário logado
-            usuario = session.get("consultor_usuario") 
-            
+            usuario = session.get("consultor_usuario")
+
+            # Atualiza no banco
+            db.atualiza_cadastro(tra_id, telefone, email, usuario)
+
             # Inserir dados de endereço
             db.inserir_dados_endereco(
                 tra_cod=tra_id,
@@ -150,8 +150,9 @@ def editar(tra_id):
 
             flash(f"Cadastro atualizado com sucesso!<br>{tra_id} - {transacionadores["TraNom"]}", "success")
             return redirect(url_for("transacionadores_bp.transacionadores"))
-        except Exception:
-            flash("Erro inesperado ao atualizar. Contate o TI.", "danger")
+        except Exception as e:
+            #flash("Erro inesperado ao atualizar. Contate o TI.", "danger")
+            flash(f"{e}.", "danger")
 
     # Se for GET, exibe o formulário
     return render_template("editar.html", transacionadores=transacionadores)

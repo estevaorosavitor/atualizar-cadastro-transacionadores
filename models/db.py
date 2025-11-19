@@ -122,15 +122,18 @@ def get_transacionadores_por_id(tra_id):
     return result[0] if result else None
 
 
-def atualiza_cadastro(tra_cod, telefone, email):
+def atualiza_cadastro(tra_cod, telefone, email, usuario):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute('''
         UPDATE TRANSACIONADORES
         SET TraFone = ?,
-            TraEmail = ?
+            TraEmail = ?,
+            TraDatAlteracao = GETDATE(), 
+            TraUsuCod = ?,
+            TraWrkNom = 'ATZ_WEB'
         WHERE TraCod = ?
-    ''', (telefone, email, tra_cod))
+    ''', (telefone, email, usuario, tra_cod))
     conn.commit()
     conn.close()
 
