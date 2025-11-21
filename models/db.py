@@ -182,3 +182,39 @@ def inserir_dados_endereco(tra_cod, usuario, cep, estado, municipio, bairro, rua
     ''', (usuario, tra_cod, cep, estado, municipio, bairro, rua, numero, complemento))
     conn.commit()
     conn.close()
+
+def get_transacionadores_atualizados_web_por_consultor(consultor_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    query = """
+        SELECT DISTINCT L.TraCod
+        FROM LOGALTTRANSACIONADOR AS L
+        INNER JOIN TRANSACIONADORES AS T ON T.TraCod = L.TraCod
+        INNER JOIN Cooperja_API.dbo.CarteiraConsultores AS C ON C.ClienteCod = T.TraCod
+        WHERE 
+            L.LogTraTerminal = 'ATZCADTRA'
+            AND C.ConsultorCod = ?
+    """
+
+    cursor.execute(query, (consultor_id,))
+    rows = cursor.fetchall()
+    conn.close()
+
+    return {row[0] for row in rows}
+
+def get_todos_transacionadores_atualizados_web():
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    query = """
+        SELECT DISTINCT TraCod
+        FROM LOGALTTRANSACIONADOR
+        WHERE LogTraTerminal = 'ATZCADTRA'
+    """
+
+    cursor.execute(query)
+    rows = cursor.fetchall()
+    conn.close()
+
+    return {row[0] for row in rows}
