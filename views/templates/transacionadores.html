@@ -11,13 +11,32 @@
   </div>
   <hr>
 
-  <!-- Barra de pesquisa -->
-  <form id="formBusca" method="get" action="{{ url_for('transacionadores_bp.transacionadores') }}" class="mb-3 d-flex"
-    role="search">
-    <input type="search" name="buscar" id="buscar" value="{{ request.args.get('buscar', '') }}"
-      class="form-control me-2" placeholder="Filtrar por nome ou código...">
-    <button class="btn btn-outline-primary" type="submit">Pesquisar</button>
+  <!-- Filtros -->
+  <form id="filtroForm" method="get" action="{{ url_for('transacionadores_bp.transacionadores') }}" class="mb-3">
+    <!-- Selecionar status -->
+    <div class="row">
+      <div class="col-md-4">
+        <select name="selectStatus" id="selectStatus" class="form-select" onchange="this.form.submit()">
+          <option value="pendentes" {% if filtro_status=='pendentes' %}selected{% endif %}>
+            Apenas pendentes
+          </option>
+          <option value="todos" {% if filtro_status=='todos' %}selected{% endif %}>
+            Mostrar todos
+          </option>
+        </select>
+      </div>
+      <!-- Barra de pesquisa -->
+      <div class="col-md-8">
+        <div class="d-flex">
+          <input type="search" name="buscar" id="buscar" value="{{ request.args.get('buscar', '') }}"
+            class="form-control me-2" placeholder="Filtrar por nome ou código...">
+          <button class="btn btn-outline-primary" type="submit">Pesquisar</button>
+        </div>
+      </div>
+    </div>
+
   </form>
+
 
   {% if transacionadores %}
   <table class="table table-bordered table-striped">
@@ -49,7 +68,7 @@
       <!-- Botão "Anterior" -->
       <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
         <a class="page-link"
-          href="{{ url_for('transacionadores_bp.transacionadores', page=pagination.prev_num, buscar=termo_busca) }}">Anterior</a>
+          href="{{ url_for('transacionadores_bp.transacionadores', page=pagination.prev_num, buscar=termo_busca, selectStatus=request.args.get('selectStatus', 'pendentes')) }}">Anterior</a>
       </li>
 
       {% set start_page = pagination.start_page %}
@@ -58,7 +77,8 @@
       {% if start_page > 1 %}
       <li class="page-item">
         <a class="page-link"
-          href="{{ url_for('transacionadores_bp.transacionadores', page=1,  buscar=termo_busca) }}">{{ 1 }}</a>
+          href="{{ url_for('transacionadores_bp.transacionadores', page=1,  buscar=termo_busca, selectStatus=request.args.get('selectStatus', 'pendentes')) }}">{{
+          1 }}</a>
       </li>
       {% if start_page > 2 %}
       <li class="page-item disabled"><span class="page-link">...</span></li>
@@ -67,7 +87,8 @@
 
       {% for p in range(start_page, end_page + 1) %}
       <li class="page-item {% if p == pagination.page %}active{% endif %}">
-        <a class="page-link" href="{{ url_for('transacionadores_bp.transacionadores', page=p, buscar=termo_busca) }}">{{
+        <a class="page-link"
+          href="{{ url_for('transacionadores_bp.transacionadores', page=p, buscar=termo_busca, selectStatus=request.args.get('selectStatus', 'pendentes')) }}">{{
           p }}</a>
       </li>
       {% endfor %}
@@ -77,7 +98,7 @@
         {% endif %}
         <li class="page-item">
           <a class="page-link"
-            href="{{ url_for('transacionadores_bp.transacionadores', page=pagination.pages, buscar=termo_busca) }}">{{
+            href="{{ url_for('transacionadores_bp.transacionadores', page=pagination.pages, buscar=termo_busca, selectStatus=request.args.get('selectStatus', 'pendentes')) }}">{{
             pagination.pages }}</a>
         </li>
         {% endif %}
