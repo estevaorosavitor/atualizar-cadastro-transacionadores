@@ -10,7 +10,8 @@
   </div>
   <hr>
 
-  <form id="formTransacionador" method="POST" action="{{ url_for('editar_bp.editar', tra_id=transacionadores.TraCod) }}">
+  <form id="formTransacionador" method="POST"
+    action="{{ url_for('editar_bp.editar', tra_id=transacionadores.TraCod) }}">
 
     <!-- Transacionador -->
     <div class="mb-3">
@@ -198,24 +199,39 @@
 
   });
 
-$(document).ready(function () {
+  $(document).ready(function () {
 
     $("#formTransacionador").on("submit", function (e) {
-        let fixo = $("#inputTelefoneFixo").val();
-        let cel  = $("#inputCelular").val();
+      let fixo = $("#inputTelefoneFixo").val();
+      let cel = $("#inputCelular").val();
 
-        // Se nenhum foi preenchido cancela o submit
-        if (!fixo && !cel) {
-            e.preventDefault(); // impede recarregar a página
+      // Se nenhum foi preenchido cancela o submit
+      if (!fixo && !cel) {
+        e.preventDefault(); // impede recarregar a página
 
-            // Exibe Toast
-            $("#toastHeader strong").text("Atenção");
-            $("#toastBody").html("Informe pelo menos <strong>um telefone</strong>.");
-            new bootstrap.Toast($('#liveToast')).show();
-        }
+        // === PERSONALIZAÇÃO DO HEADER DO TOAST ===
+        let header = $("#toastHeader");
+
+        // Remove classes de fundo anteriores
+        header.removeClass(function (index, className) {
+          return (className.match(/bg-\S+/g) || []).join(' ');
+        });
+
+        // Aplica o estilo atenção (amarelo)
+        header.addClass("bg-warning text-white");
+
+        // Título
+        $("#toastHeader strong").text("Atenção");
+
+        // Corpo do toast
+        $("#toastBody").html('<div class="alert alert-warning m-0">Informe pelo menos <strong>um telefone</strong>.</div>');
+
+        // Exibe o toast
+        new bootstrap.Toast($('#liveToast')).show();
+      }
     });
 
-});
+  });
 
 
 </script>
