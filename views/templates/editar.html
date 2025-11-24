@@ -11,20 +11,31 @@
   <hr>
 
   <form method="POST" action="{{ url_for('editar_bp.editar', tra_id=transacionadores.TraCod) }}">
-    
+
     <!-- Transacionador -->
     <div class="mb-3">
       <label class="form-label">Transacionador</label>
-      <input id="inputNome" type="text" class="form-control" name="inputNome" value="{{ transacionadores.TraCod }} - {{ transacionadores.TraNom }}" readonly>
+      <input id="inputNome" type="text" class="form-control" name="inputNome"
+        value="{{ transacionadores.TraCod }} - {{ transacionadores.TraNom }}" readonly>
     </div>
 
-    <!-- Telefone -->
+    <!-- Telefone celular -->
     <div class="mb-3">
-      <label class="form-label">Telefone</label>
-      <input id="inputTelefone" type="tel" class="form-control" name="inputTelefone" required>
+      <label class="form-label">Telefone Celular</label>
+      <input id="inputCelular" type="tel" class="form-control" name="inputCelular" required>
       <div class="d-flex form-text">
         <div class="me-1">Atual: </div>
-        <div id="telefoneHelp">{{ transacionadores.TraFone or '' }}</div>
+        <div id="celularHelp">{{ transacionadores.TraCelular or '' }}</div>
+      </div>
+    </div>
+
+    <!-- Telefone fixo -->
+    <div class="mb-3">
+      <label class="form-label">Telefone Fixo</label>
+      <input id="inputTelefoneFixo" type="tel" class="form-control" name="inputTelefoneFixo" required>
+      <div class="d-flex form-text">
+        <div class="me-1">Atual: </div>
+        <div id="fixoHelp">{{ transacionadores.TraFone or '' }}</div>
       </div>
     </div>
 
@@ -32,7 +43,7 @@
     <div class="mb-3">
       <label class="form-label">Email</label>
       <input id="inputEmail" type="email" class="form-control" name="inputEmail" maxlength="60" required>
-        <div class="d-flex form-text">
+      <div class="d-flex form-text">
         <div class="me-1">Atual: </div>
         <div id="emailHelp">{{ transacionadores.TraEmail or '' }}</div>
       </div>
@@ -92,97 +103,101 @@
 </div>
 
 <script>
-  // Valida telefone
-$(document).ready(function(){
-  const telefoneMask = {
-    mask: ['(99) 9999-9999', '(99) 99999-9999'],
-    keepStatic: true
-  };
+  // Valida telefone 
+  $(document).ready(function () {
 
-  // Aplica no input
-  $('#inputTelefone').inputmask(telefoneMask);
+    const telefoneMask = {
+      mask: ['(99) 9999-9999', '(99) 99999-9999'],
+      keepStatic: true
+    };
 
-  const telHelp = $('#telefoneHelp');
-  let numero = telHelp.text();
+    // Aplica máscara nos inputs
+    $('#inputCelular').inputmask(telefoneMask);
+    $('#inputTelefoneFixo').inputmask(telefoneMask);
 
-  // Se começar com 0 remover ele
-  if (numero.startsWith('0')) {
-    numero = numero.substring(1);
-  }
+    // Função para limpar número
+    function tratarNumero(valor) {
 
-  // Atualiza o texto dentro da DIV
-  telHelp.text(numero);
+      if (!valor) return "";
 
-  // Aplica a máscara no texto já tratado
-  Inputmask(telefoneMask).mask('#telefoneHelp');
-});
+      // Remove tudo que não é número
+      valor = valor.replace(/\D/g, "");
 
-// Valida email
-$(document).ready(function () {
+      // Remove zero inicial
+      if (valor.startsWith("0")) {
+        valor = valor.substring(1);
+      }
 
-    $("#inputEmail").on("input", function () {
-        let email = $(this).val().toLowerCase();
+      return valor;
+    }
 
-        // Regras
-        const bloqueado = (
-            email.endsWith("@cooperja") ||
-            email.endsWith("@cooperja.com") ||
-            email.indexOf("@cooperja.") !== -1
-        );
+    function aplicarMascaraEmTexto(idHelp, valorOriginal) {
 
-        if (bloqueado) {
-            this.setCustomValidity("Emails @cooperja não são permitidos.");
-        } 
-        else if (email.length > 60) {
-            this.setCustomValidity("O email deve ter no máximo 60 caracteres.");
-        } 
-        else {
-            this.setCustomValidity("");
-        }
-    });
+      // Trata número
+      let numero = tratarNumero(valorOriginal);
 
-});
+      // Remove máscara anterior (IMPORTANTÍSSIMO!)
+      $(idHelp).inputmask("remove");
+      $(idHelp).removeAttr("data-inputmask");
 
-// Buscar cep e atualiza inputs
-$(document).ready(function () {
+      // Atualiza texto tratado
+      $(idHelp).text(numero);
+
+      // Reaplica máscara agora SIM com o novo valor
+      Inputmask(telefoneMask).mask(idHelp);
+    }
+
+    // Pega textos originais
+    let fixoOriginal = $("#fixoHelp").text();
+    let celularOriginal = $("#celularHelp").text();
+
+    // Aplica o tratamento + máscara
+    aplicarMascaraEmTexto("#fixoHelp", fixoOriginal);
+    aplicarMascaraEmTexto("#celularHelp", celularOriginal);
+  });
+
+
+  // Buscar cep e atualiza inputs
+  $(document).ready(function () {
 
     $("#inputCep").on("blur", function () {
 
-        let cep = $(this).val().trim();
-        $("#cepMensagem").text("");  
+      let cep = $(this).val().trim();
+      $("#cepMensagem").text("");
 
-        if (cep.length !== 8) {
-            $("#cepMensagem").text("CEP deve ter 8 dígitos.");
-            return;
+      if (cep.length !== 8) {
+        $("#cepMensagem").text("CEP deve ter 8 dígitos.");
+        return;
+      }
+
+      $.ajax({
+        url: "/buscar_cep",
+        method: "POST",
+        data: { cep: cep },
+        success: function (resp) {
+          if (resp.encontrado) {
+
+            // Visiveis
+            $("#inputEstado").val(resp.estado);
+            $("#inputCidade").val(resp.cidade);
+            // Ocultos
+            $("#inputEstadoCod").val(resp.uf);
+            $("#inputMunicipioCod").val(resp.municipioCodigo);
+
+          } else {
+            $("#cepMensagem").text("CEP não cadastrado no GesCooper.");
+            $("#inputEstado").val("");
+            $("#inputCidade").val("");
+          }
+        },
+        error: function () {
+          $("#cepMensagem").text("Erro ao consultar CEP.");
         }
-
-        $.ajax({
-            url: "/buscar_cep",
-            method: "POST",
-            data: { cep: cep },
-            success: function (resp) {
-                if (resp.encontrado) {
-                  
-                    // Visiveis
-                    $("#inputEstado").val(resp.estado);
-                    $("#inputCidade").val(resp.cidade);
-                    // Ocultos
-                    $("#inputEstadoCod").val(resp.uf);
-                    $("#inputMunicipioCod").val(resp.municipioCodigo);
-
-                } else {
-                    $("#cepMensagem").text("CEP não cadastrado no GesCooper.");
-                    $("#inputEstado").val("");
-                    $("#inputCidade").val("");
-                }
-            },
-            error: function () {
-                $("#cepMensagem").text("Erro ao consultar CEP.");
-            }
-        });
+      });
     });
 
-});
+  });
+
 
 </script>
 
