@@ -1,61 +1,86 @@
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
   <meta charset="UTF-8">
   <title>Atualização de Cadastro</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.css') }}">    <!-- Bootstrap v5.1.3 -->
-  <script src="{{ url_for('static', filename='js/bootstrap.js') }}"></script>             <!-- Bootstrap v5.1.3 -->
-  <script src="{{ url_for('static', filename='js/jquery-3.7.1.min.js') }}"></script>      <!-- jQuery v3.7.1 -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5.0.9/jquery.inputmask.min.js" integrity="sha512-F5Ul1uuyFlGnIT1dk2c4kB4DBdi5wnBJjVhL7gQlGh46Xn0VhvD8kgxLtjdZ5YN83gybk/aASUAlpdoWUjRR3g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.css') }}"> <!-- Bootstrap v5.1.3 -->
+  <script src="{{ url_for('static', filename='js/bootstrap.js') }}"></script> <!-- Bootstrap v5.1.3 -->
+  <script src="{{ url_for('static', filename='js/jquery-3.7.1.min.js') }}"></script> <!-- jQuery v3.7.1 -->
+  <script src="{{ url_for('static', filename='js/jquery.inputmask.min.js') }}"></script> <!-- 5.0.9 -->
 </head>
+
 <body>
 
   <!-- Mensagem de ambiente desenvoldimento -->
   {% if debug_mode %}
-    <div class="alert alert-warning text-center fixed-top m-0 py-2" style="z-index: 2000;">
-      <strong>AMBIENTE DE DESENVOLVIMENTO</strong>
-    </div>
-    <!-- Espaço para não cobrir o conteúdo -->
-    <div style="height: 50px;"></div> 
+  <div class="alert alert-warning text-center fixed-top m-0 py-2" style="z-index: 2000;">
+    <strong>AMBIENTE DE DESENVOLVIMENTO</strong>
+  </div>
+  <!-- Espaço para não cobrir o conteúdo -->
+  <div style="height: 50px;"></div>
   {% endif %}
 
-  <!-- Modal para Flash Messages -->
-  <div class="modal fade" id="flashModal" tabindex="-1" aria-labelledby="flashModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="flashModalLabel">Aviso</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body" id="flashModalMessage">
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
-        </div>
+  <!-- Toast -->
+  <div class="position-fixed top-0 end-0 p-3" style="z-index: 9999; width: 350px;">
+    <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+      <div id="toastHeader" class="toast-header">
+        <strong class="me-auto">Aviso</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
       </div>
+      <div id="toastBody" class="toast-body"></div>
     </div>
   </div>
 
   <!-- Exibição de mensagens flash -->
-{% with messages = get_flashed_messages(with_categories=true) %}
-  {% if messages %}
-    <script>
-      $(document).ready(function () {
-        const modal = new bootstrap.Modal($('#flashModal'));
-        $('#flashModalMessage').html(`
-          {% for category, message in messages %}
-            <div class="alert alert-{{ category }} m-0">{{ message|safe }}</div>
-          {% endfor %}
-        `);
-        modal.show();
-      });
-    </script>
-  {% endif %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<script>
+  $(document).ready(function () {
+
+    let htmlMensagens = `
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} m-0">{{ message|safe }}</div>
+      {% endfor %}
+    `;
+
+    // Mapa categoria -> título
+    let categoriasTitulos = {
+      "success": "Sucesso",
+      "danger": "Erro",
+      "warning": "Atenção",
+      "info": "Informação"
+    };
+
+    let primeiraCategoria = "{{ messages[0][0] }}";
+    let titulo = categoriasTitulos[primeiraCategoria] || "Aviso";
+
+    // Define título do header
+    $('#toastHeader strong').text(titulo);
+
+    // Ajusta cor do header conforme categoria
+    $('#toastHeader')
+      .removeClass(function (index, className) {
+        return (className.match(/bg-\S+/g) || []).join(' ');
+      })
+      .addClass('bg-' + primeiraCategoria)
+      .addClass('text-white');
+
+    // Preenche corpo
+    $('#toastBody').html(htmlMensagens);
+
+    const toast = new bootstrap.Toast($('#liveToast'));
+    toast.show();
+  });
+</script>
+{% endif %}
 {% endwith %}
+
 
 
   <!-- Conteúdo principal -->
   {% block conteudo %}{% endblock %}
 
 </body>
+
 </html>
