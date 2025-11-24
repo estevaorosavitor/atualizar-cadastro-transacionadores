@@ -29,15 +29,64 @@ def editar(tra_id):
 
     # Se for POST, atualiza e redireciona
     if request.method == "POST":
-        # telefone
-        telefone = apenas_numeros(request.form.get("inputTelefone"))
-        if not telefone or len(telefone) not in (10, 11):
-            flash("Telefone inválido. Informe DDD + número com 8 ou 9 dígitos.", "danger")
+
+        # Telefone
+        raw_celular = request.form.get("inputCelular", "")
+        raw_fixo = request.form.get("inputTelefoneFixo", "")
+
+        # Remove tudo que não é número
+        celular = apenas_numeros(raw_celular)
+        fixo = apenas_numeros(raw_fixo)
+
+        if not celular and not fixo:
+            flash("Informe pelo menos um telefone (fixo ou celular).", "danger")
             return redirect(request.url)
-        # Ajuste automático:
-        # Se vier com 10 dígitos adiciona 0 no início
-        if len(telefone) == 10:
-            telefone = "0" + telefone
+
+        # Normalização
+        def normalizar_telefone(fone):
+
+            valor = fone
+
+            if not valor:
+                return ""
+
+            # Se tiver exatamente 10 dígitos adicionar zero
+            if len(valor) == 10:
+                valor = "0" + valor
+
+            # Aceita 10 ou 11 dígitos após ajustes
+            if len(valor) not in (10, 11):
+                return None
+
+            return valor
+
+        celular_normalizado = normalizar_telefone(celular)
+        fixo_normalizado = normalizar_telefone(fixo)
+
+        if celular and celular_normalizado is None:
+            flash("Telefone celular inválido. Informe DDD + número.", "danger")
+            return redirect(request.url)
+
+        if fixo and fixo_normalizado is None:
+            flash("Telefone fixo inválido. Informe DDD + número.", "danger")
+            return redirect(request.url)
+
+        novo_TraFone = ""
+        novo_TraCelular = ""
+
+        if celular_normalizado and not fixo_normalizado:
+            # Somente celular gravar em TraFone
+            novo_TraFone = celular_normalizado
+            novo_TraCelular = ""
+        elif fixo_normalizado and not celular_normalizado:
+            # Somente fixo gravar em TraFone
+            novo_TraFone = fixo_normalizado
+            novo_TraCelular = ""
+        else:
+            # Dois telefones cada um no seu campo
+            novo_TraFone = fixo_normalizado
+            novo_TraCelular = celular_normalizado
+
         
         # email
         email = request.form.get("inputEmail", "").strip().lower()
@@ -107,14 +156,21 @@ def editar(tra_id):
 
         # Pegar valores antigos
         original_fone = transacionadores["TraFone"]
+        original_celular = transacionadores["TraCelular"]
         original_email = transacionadores["TraEmail"]
 
         alteracoes = []
 
         # Verifica alteração no TELEFONE
-        if (original_fone or "") != telefone:
+        if (original_fone or "") != novo_TraFone:
             alteracoes.append(
-                f"Alterado campo TELEFONE: Valor Original = {original_fone or ''}, Valor Novo = {telefone}"
+                f"Alterado campo TELEFONE: Valor Original = {original_fone or ''}, Valor Novo = {novo_TraFone}"
+            )
+
+        # Verifica alteração no TELEFONE
+        if (original_celular or "") != novo_TraCelular:
+            alteracoes.append(
+                f"Alterado campo CELULAR: Valor Original = {original_celular or ''}, Valor Novo = {novo_TraCelular}"
             )
 
         # Verifica alteração no EMAIL
@@ -128,7 +184,7 @@ def editar(tra_id):
             usuario = session.get("consultor_usuario")
 
             # Atualiza no banco
-            db.atualiza_cadastro(tra_id, telefone, email, usuario)
+            db.atualiza_cadastro(tra_id, novo_TraFone, novo_TraCelular, email, usuario)
 
             # Inserir dados de endereço
             db.inserir_dados_endereco(
