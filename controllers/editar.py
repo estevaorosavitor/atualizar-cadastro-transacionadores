@@ -151,8 +151,8 @@ def editar(tra_id):
             flash(f"Cadastro atualizado com sucesso!<br>{tra_id} - {transacionadores["TraNom"]}", "success")
             return redirect(url_for("transacionadores_bp.transacionadores"))
         except Exception as e:
-            #flash("Erro inesperado ao atualizar. Contate o TI.", "danger")
-            flash(f"{e}.", "danger")
+            flash("Erro inesperado ao atualizar. Contate o TI.", "danger")
+            #flash(f"{e}.", "danger")
 
     # Se for GET, exibe o formulário
     return render_template("editar.html", transacionadores=transacionadores)
