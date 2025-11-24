@@ -34,47 +34,47 @@
 
   <!-- Exibição de mensagens flash -->
   {% with messages = get_flashed_messages(with_categories=true) %}
-{% if messages %}
-<script>
-  $(document).ready(function () {
+  {% if messages %}
+  <script>
+    $(document).ready(function () {
 
-    let htmlMensagens = `
+      let htmlMensagens = `
       {% for category, message in messages %}
         <div class="alert alert-{{ category }} m-0">{{ message|safe }}</div>
       {% endfor %}
     `;
 
-    // Mapa categoria -> título
-    let categoriasTitulos = {
-      "success": "Sucesso",
-      "danger": "Erro",
-      "warning": "Atenção",
-      "info": "Informação"
-    };
+      // Mapa categoria -> título
+      let categoriasTitulos = {
+        "success": "Sucesso",
+        "danger": "Erro",
+        "warning": "Atenção",
+        "info": "Informação"
+      };
 
-    let primeiraCategoria = "{{ messages[0][0] }}";
-    let titulo = categoriasTitulos[primeiraCategoria] || "Aviso";
+      let primeiraCategoria = "{{ messages[0][0] }}";
+      let titulo = categoriasTitulos[primeiraCategoria] || "Aviso";
 
-    // Define título do header
-    $('#toastHeader strong').text(titulo);
+      // Define título do header
+      $('#toastHeader strong').text(titulo);
 
-    // Ajusta cor do header conforme categoria
-    $('#toastHeader')
-      .removeClass(function (index, className) {
-        return (className.match(/bg-\S+/g) || []).join(' ');
-      })
-      .addClass('bg-' + primeiraCategoria)
-      .addClass('text-white');
+      // Ajusta cor do header conforme categoria
+      $('#toastHeader')
+        .removeClass(function (index, className) {
+          return (className.match(/bg-\S+/g) || []).join(' ');
+        })
+        .addClass('bg-' + primeiraCategoria)
+        .addClass('text-white');
 
-    // Preenche corpo
-    $('#toastBody').html(htmlMensagens);
+      // Preenche corpo
+      $('#toastBody').html(htmlMensagens);
 
-    const toast = new bootstrap.Toast($('#liveToast'));
-    toast.show();
-  });
-</script>
-{% endif %}
-{% endwith %}
+      const toast = new bootstrap.Toast($('#liveToast'));
+      toast.show();
+    });
+  </script>
+  {% endif %}
+  {% endwith %}
 
 
 
