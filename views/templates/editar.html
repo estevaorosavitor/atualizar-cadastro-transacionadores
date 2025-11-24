@@ -10,7 +10,7 @@
   </div>
   <hr>
 
-  <form method="POST" action="{{ url_for('editar_bp.editar', tra_id=transacionadores.TraCod) }}">
+  <form id="formTransacionador" method="POST" action="{{ url_for('editar_bp.editar', tra_id=transacionadores.TraCod) }}">
 
     <!-- Transacionador -->
     <div class="mb-3">
@@ -22,7 +22,7 @@
     <!-- Telefone celular -->
     <div class="mb-3">
       <label class="form-label">Telefone Celular</label>
-      <input id="inputCelular" type="tel" class="form-control" name="inputCelular" required>
+      <input id="inputCelular" type="tel" class="form-control" name="inputCelular">
       <div class="d-flex form-text">
         <div class="me-1">Atual: </div>
         <div id="celularHelp">{{ transacionadores.TraCelular or '' }}</div>
@@ -32,7 +32,7 @@
     <!-- Telefone fixo -->
     <div class="mb-3">
       <label class="form-label">Telefone Fixo</label>
-      <input id="inputTelefoneFixo" type="tel" class="form-control" name="inputTelefoneFixo" required>
+      <input id="inputTelefoneFixo" type="tel" class="form-control" name="inputTelefoneFixo">
       <div class="d-flex form-text">
         <div class="me-1">Atual: </div>
         <div id="fixoHelp">{{ transacionadores.TraFone or '' }}</div>
@@ -197,6 +197,25 @@
     });
 
   });
+
+$(document).ready(function () {
+
+    $("#formTransacionador").on("submit", function (e) {
+        let fixo = $("#inputTelefoneFixo").val();
+        let cel  = $("#inputCelular").val();
+
+        // Se nenhum foi preenchido cancela o submit
+        if (!fixo && !cel) {
+            e.preventDefault(); // impede recarregar a página
+
+            // Exibe Toast
+            $("#toastHeader strong").text("Atenção");
+            $("#toastBody").html("Informe pelo menos <strong>um telefone</strong>.");
+            new bootstrap.Toast($('#liveToast')).show();
+        }
+    });
+
+});
 
 
 </script>
