@@ -18,10 +18,13 @@
       <div class="col-md-4">
         <select name="selectStatus" id="selectStatus" class="form-select" onchange="this.form.submit()">
           <option value="pendentes" {% if filtro_status=='pendentes' %}selected{% endif %}>
-            Apenas pendentes
+            Pendentes
+          </option>
+          <option value="atualizados" {% if filtro_status=='atualizados' %}selected{% endif %}>
+            Atualizados
           </option>
           <option value="todos" {% if filtro_status=='todos' %}selected{% endif %}>
-            Mostrar todos
+            Todos
           </option>
         </select>
       </div>

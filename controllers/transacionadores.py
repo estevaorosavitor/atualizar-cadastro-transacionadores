@@ -26,20 +26,30 @@ def transacionadores():
     # Filtro de status
     filtro_status = request.args.get("selectStatus", "pendentes")
 
+    # Determinar lista de atualizados
+    if perfil_id == 22:
+        atualizados = db.get_todos_transacionadores_atualizados_web()
+    else:
+        atualizados = db.get_transacionadores_atualizados_web_por_consultor(consultor_id)
+
+    # Apenas pendentes
     if filtro_status == "pendentes":
-
-        if perfil_id == 22:
-            # MASTER pega todos os atualizados
-            atualizados = db.get_todos_transacionadores_atualizados_web()
-        else:
-            # Consultor normal
-            atualizados = db.get_transacionadores_atualizados_web_por_consultor(consultor_id)
-
-        # Filtra os pendentes
         transacionadores = [
-            t for t in transacionadores 
+            t for t in transacionadores
             if t["TraCod"] not in atualizados
         ]
+
+    # Apenas atualizados
+    elif filtro_status == "atualizados":
+        transacionadores = [
+            t for t in transacionadores
+            if t["TraCod"] in atualizados
+        ]
+
+    # Todos
+    elif filtro_status == "todos":
+        pass
+
 
     termo_busca = request.args.get("buscar", "").strip().lower()
     if termo_busca:
