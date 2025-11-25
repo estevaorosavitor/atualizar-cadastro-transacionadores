@@ -47,6 +47,7 @@
       <tr>
         <th class="sortable" data-col="0">Código</th>
         <th class="sortable" data-col="1">Nome</th>
+        <th class="sortable" data-col="2">Última Atualização</th>
         <th>Ações</th>
       </tr>
     </thead>
@@ -55,6 +56,14 @@
       <tr>
         <td>{{ tra_id.TraCod }}</td>
         <td>{{ tra_id.TraNom }}</td>
+        <td>
+          {# Formata a data se ela existir, senão exibe um traço #}
+          {% if tra_id.UltimaAtualizacao %}
+            {{ tra_id.UltimaAtualizacao.strftime('%d/%m/%Y %H:%M') }}
+          {% else %}
+            -
+          {% endif %}
+        </td>
         <td>
           <a href="{{ url_for('editar_bp.editar', tra_id=tra_id.TraCod) }}" class="btn btn-sm btn-primary">Editar</a>
         </td>
@@ -140,6 +149,22 @@
       linhas.sort(function (a, b) {
         let aText = $(a).children("td").eq(colunaIndex).text().trim();
         let bText = $(b).children("td").eq(colunaIndex).text().trim();
+
+        // Lógica específica para a coluna de data (índice 2)
+        if (colunaIndex === 2) {
+          const parseDate = (str) => {
+            if (str === '-') return null; // Trata como nulo se for '-'
+            const [datePart, timePart] = str.split(' ');
+            const [day, month, year] = datePart.split('/');
+            const [hour, minute] = timePart.split(':');
+            return new Date(year, month - 1, day, hour, minute);
+          };
+
+          let aDate = parseDate(aText);
+          let bDate = parseDate(bText);
+
+          return ordem === 'asc' ? (aDate || 0) - (bDate || 0) : (bDate || 0) - (aDate || 0);
+        }
 
         // Tenta converter para número
         let aNum = parseFloat(aText.replace(",", "."));
