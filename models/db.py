@@ -220,3 +220,22 @@ def get_todos_transacionadores_atualizados_web():
     conn.close()
 
     return {row[0] for row in rows}
+
+def get_datas_ultima_atualizacao():
+    """
+    Busca a data da última atualização para cada transacionador que já foi atualizado
+    pelo sistema 'ATZCADTRA'.
+    Retorna um dicionário no formato {TraCod: data_ultima_atualizacao}.
+    """
+    conn = get_connection()
+    cursor = conn.cursor()
+    query = """
+        SELECT TraCod, MAX(LogTraDataHora) AS UltimaAtualizacao
+        FROM LOGALTTRANSACIONADOR
+        WHERE LogTraTerminal = 'ATZCADTRA'
+        GROUP BY TraCod
+    """
+    cursor.execute(query)
+    rows = cursor.fetchall()
+    conn.close()
+    return {row.TraCod: row.UltimaAtualizacao for row in rows}
