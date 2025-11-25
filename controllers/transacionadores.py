@@ -23,6 +23,13 @@ def transacionadores():
     # Pega todos os transacionadores (lista normal)
     transacionadores = db.get_transacionadores_por_consultor(consultor_id, perfil_id) or []
 
+    # Busca as datas da última atualização para todos os transacionadores
+    datas_atualizacao = db.get_datas_ultima_atualizacao()
+
+    # Adiciona a data da última atualização a cada transacionador
+    for t in transacionadores:
+        t['UltimaAtualizacao'] = datas_atualizacao.get(t['TraCod'])
+
     # Filtro de status
     filtro_status = request.args.get("selectStatus", "pendentes")
 
