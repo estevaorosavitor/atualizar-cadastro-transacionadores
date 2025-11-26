@@ -2,10 +2,10 @@
 {% block conteudo %}
 
 <div class="container mt-4">
-  <div class="d-flex justify-content-between align-items-center">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
     <h3>Carteira de {{ nome }}</h3>
     <div>
-      <a href="{{ url_for('transacionadores_bp.transacionadores') }}" class="btn btn-outline-primary me-2">Home</a>
+      <a href="{{ url_for('transacionadores_bp.transacionadores') }}" class="btn btn-outline-primary">Home</a>
       <a href="{{ url_for('login_bp.logout') }}" class="btn btn-outline-danger">Sair</a>
     </div>
   </div>
@@ -14,8 +14,8 @@
   <!-- Filtros -->
   <form id="filtroForm" method="get" action="{{ url_for('transacionadores_bp.transacionadores') }}" class="mb-3">
     <!-- Selecionar status -->
-    <div class="row">
-      <div class="col-md-4">
+    <div class="row align-items-center">
+      <div class="col-lg-4 col-md-5 mb-3 mb-md-0">
         <select name="selectStatus" id="selectStatus" class="form-select" onchange="this.form.submit()">
           <option value="pendentes" {% if filtro_status=='pendentes' %}selected{% endif %}>
             Pendentes
@@ -29,7 +29,7 @@
         </select>
       </div>
       <!-- Barra de pesquisa -->
-      <div class="col-md-8">
+      <div class="col-lg-8 col-md-7">
         <div class="d-flex">
           <input type="search" name="buscar" id="buscar" value="{{ request.args.get('buscar', '') }}"
             class="form-control me-2" placeholder="Filtrar por nome ou código...">
@@ -42,40 +42,42 @@
 
 
   {% if transacionadores %}
-  <table class="table table-bordered table-striped">
-    <thead class="table-dark">
-      <tr>
-        <th class="sortable" data-col="0">Código</th>
-        <th class="sortable" data-col="1">Nome</th>
-        <th class="sortable" data-col="2">Última Atualização</th>
-        <th>Ações</th>
-      </tr>
-    </thead>
-    <tbody id="tabelaResultados">
-      {% for tra_id in transacionadores %}
-      <tr>
-        <td>{{ tra_id.TraCod }}</td>
-        <td>{{ tra_id.TraNom }}</td>
-        <td>
-          {# Formata a data se ela existir, senão exibe um traço #}
-          {% if tra_id.UltimaAtualizacao %}
-            {{ tra_id.UltimaAtualizacao.strftime('%d/%m/%Y %H:%M') }}
-          {% else %}
-            -
-          {% endif %}
-        </td>
-        <td>
-          <a href="{{ url_for('editar_bp.editar', tra_id=tra_id.TraCod) }}" class="btn btn-sm btn-primary">Editar</a>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="table-responsive">
+    <table class="table table-bordered table-striped">
+      <thead class="table-dark">
+        <tr>
+          <th class="sortable" data-col="0">Código</th>
+          <th class="sortable" data-col="1">Nome</th>
+          <th class="sortable" data-col="2">Última Atualização</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="tabelaResultados">
+        {% for tra_id in transacionadores %}
+        <tr>
+          <td>{{ tra_id.TraCod }}</td>
+          <td>{{ tra_id.TraNom }}</td>
+          <td>
+            {# Formata a data se ela existir, senão exibe um traço #}
+            {% if tra_id.UltimaAtualizacao %}
+              {{ tra_id.UltimaAtualizacao.strftime('%d/%m/%Y %H:%M') }}
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('editar_bp.editar', tra_id=tra_id.TraCod) }}" class="btn btn-sm btn-primary">Editar</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 
   <!-- Paginação -->
   {% if pagination.pages > 1 %}
   <nav aria-label="Navegação de páginas">
-    <ul class="pagination justify-content-center">
+    <ul class="pagination justify-content-center flex-wrap">
 
       <!-- Botão "Anterior" -->
       <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
