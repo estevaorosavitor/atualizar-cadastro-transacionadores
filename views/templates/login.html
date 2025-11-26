@@ -1,25 +1,31 @@
 {% extends "template.html" %}
 {% block conteudo %}
 
-  <div class="container mt-5">
+<div class="d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+  <div class="container">
     <div class="row justify-content-center">
-      <div class="col-md-4">
+      <div class="col-lg-4 col-md-6 col-sm-8 col-11">
+        <div class="text-center mb-4">
+          <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo Cooperja" style="max-width: 300px;" />
+          <h5 class="mt-1">Atualização Cadastro de Transacionadores</h2>
+        </div>
+
         <div class="card shadow">
           <div class="card-body">
-            <h4 class="card-title text-center mb-4">Login</h4>
+            <h5 class="card-title text-center mb-4">Acessar o sistema</h5>
 
             {% if erro %}
-              <div class="alert alert-danger">{{ erro }}</div>
+            <div class="alert alert-danger">{{ erro }}</div>
             {% endif %}
 
             <form method="POST">
               <div class="mb-3">
-                <label class="form-label">Usuário</label>
+                <label class="form-label">Usuário <span class="text-danger">*</span></label>
                 <input type="text" name="usuario" class="form-control" required>
               </div>
 
               <div class="mb-3">
-                <label class="form-label">Senha</label>
+                <label class="form-label">Senha <span class="text-danger">*</span></label>
                 <input type="password" name="senha" class="form-control" required>
               </div>
 
@@ -30,5 +36,6 @@
       </div>
     </div>
   </div>
+</div>
 
 {% endblock %}
