@@ -20,23 +20,26 @@
         value="{{ transacionadores.TraCod }} - {{ transacionadores.TraNom }}" readonly>
     </div>
 
-    <!-- Telefone celular -->
-    <div class="mb-3">
-      <label class="form-label">Telefone Celular</label>
-      <input id="inputCelular" type="tel" class="form-control" name="inputCelular">
-      <div class="d-flex form-text">
-        <div class="me-1">Atual: </div>
-        <div id="celularHelp">{{ transacionadores.TraCelular or '' }}</div>
+    <!-- Telefones -->
+    <div class="row">
+      <!-- Telefone celular -->
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Telefone Celular</label>
+        <input id="inputCelular" type="tel" class="form-control" name="inputCelular">
+        <div class="d-flex form-text">
+          <div class="me-1">Atual: </div>
+          <div id="celularHelp">{{ transacionadores.TraCelular or '' }}</div>
+        </div>
       </div>
-    </div>
 
-    <!-- Telefone fixo -->
-    <div class="mb-3">
-      <label class="form-label">Telefone Fixo</label>
-      <input id="inputTelefoneFixo" type="tel" class="form-control" name="inputTelefoneFixo">
-      <div class="d-flex form-text">
-        <div class="me-1">Atual: </div>
-        <div id="fixoHelp">{{ transacionadores.TraFone or '' }}</div>
+      <!-- Telefone fixo -->
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Telefone Fixo</label>
+        <input id="inputTelefoneFixo" type="tel" class="form-control" name="inputTelefoneFixo">
+        <div class="d-flex form-text">
+          <div class="me-1">Atual: </div>
+          <div id="fixoHelp">{{ transacionadores.TraFone or '' }}</div>
+        </div>
       </div>
     </div>
 
@@ -50,45 +53,46 @@
       </div>
     </div>
 
-    <!-- CEP -->
-    <div class="mb-3">
-      <label class="form-label">CEP</label>
-      <input id="inputCep" type="text" class="form-control" name="inputCep" maxlength="8" required>
-      <div id="cepMensagem" class="form-text text-danger"></div>
+    <!-- Endereço: CEP, Estado, Cidade -->
+    <div class="row">
+      <!-- CEP -->
+      <div class="col-md-4 mb-3">
+        <label class="form-label">CEP</label>
+        <input id="inputCep" type="text" class="form-control" name="inputCep" maxlength="8" required>
+        <div id="cepMensagem" class="form-text text-danger"></div>
+      </div>
+      <!-- Estado -->
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Estado</label>
+        <input id="inputEstado" type="text" class="form-control" name="inputEstado" readonly>
+        <input type="hidden" id="inputEstadoCod" name="inputEstadoCod">
+      </div>
+      <!-- Cidade -->
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Cidade</label>
+        <input id="inputCidade" type="text" class="form-control" name="inputCidade" readonly>
+        <input type="hidden" id="inputMunicipioCod" name="inputMunicipioCod">
+      </div>
     </div>
-
-    <!-- Estado -->
-    <div class="mb-3">
-      <label class="form-label">Estado</label>
-      <input id="inputEstado" type="text" class="form-control" name="inputEstado" readonly>
-      <input type="hidden" id="inputEstadoCod" name="inputEstadoCod">
-    </div>
-
-    <!-- Cidade -->
-    <div class="mb-3">
-      <label class="form-label">Cidade</label>
-      <input id="inputCidade" type="text" class="form-control" name="inputCidade" readonly>
-      <input type="hidden" id="inputMunicipioCod" name="inputMunicipioCod">
-    </div>
-
     <!-- Bairro -->
     <div class="mb-3">
       <label class="form-label">Bairro</label>
       <input id="inputBairro" type="text" class="form-control" name="inputBairro" maxlength="40" required>
     </div>
 
-    <!-- Rua -->
-    <div class="mb-3">
-      <label class="form-label">Rua</label>
-      <input id="inputRua" type="text" class="form-control" name="inputRua" maxlength="50" required>
+    <!-- Endereço: Rua, Número -->
+    <div class="row">
+      <!-- Rua -->
+      <div class="col-md-8 mb-3">
+        <label class="form-label">Rua</label>
+        <input id="inputRua" type="text" class="form-control" name="inputRua" maxlength="50" required>
+      </div>
+      <!-- Número -->
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Número</label>
+        <input id="inputNumero" type="text" class="form-control" name="inputNumero" maxlength="6" required>
+      </div>
     </div>
-
-    <!-- Número -->
-    <div class="mb-3">
-      <label class="form-label">Número</label>
-      <input id="inputNumero" type="text" class="form-control" name="inputNumero" maxlength="6" required>
-    </div>
-
     <!-- Complemento -->
     <div class="mb-3">
       <label class="form-label">Complemento</label>
