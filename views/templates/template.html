@@ -3,23 +3,35 @@
 
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- Responsividade real -->
   <title>Atualização de Cadastro</title>
+
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.css') }}"> <!-- Bootstrap v5.1.3 -->
-  <script src="{{ url_for('static', filename='js/bootstrap.js') }}"></script> <!-- Bootstrap v5.1.3 -->
-  <script src="{{ url_for('static', filename='js/jquery-3.7.1.min.js') }}"></script> <!-- jQuery v3.7.1 -->
-  <script src="{{ url_for('static', filename='js/jquery.inputmask.min.js') }}"></script> <!-- 5.0.9 -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.css') }}">
+  <script src="{{ url_for('static', filename='js/bootstrap.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/jquery-3.7.1.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/jquery.inputmask.min.js') }}"></script>
+
+  <style>
+    /* Padding somente quando aviso de ambiente estiver ativo */
+    body.debug-padding {
+      padding-top: 55px;
+    }
+
+    @media (max-width: 768px) {
+      body.debug-padding {
+        padding-top: 45px;
+      }
+    }
+  </style>
 </head>
 
-<body>
+<body class="{% if debug_mode %}debug-padding{% endif %}">
 
-  <!-- Mensagem de ambiente desenvoldimento -->
   {% if debug_mode %}
   <div class="alert alert-warning text-center fixed-top m-0 py-2" style="z-index: 2000;">
     <strong>AMBIENTE DE DESENVOLVIMENTO</strong>
   </div>
-  <!-- Espaço para não cobrir o conteúdo -->
-  <div style="height: 50px;"></div>
   {% endif %}
 
   <!-- Toast -->
@@ -33,7 +45,6 @@
     </div>
   </div>
 
-  <!-- Exibição de mensagens flash -->
   {% with messages = get_flashed_messages(with_categories=true) %}
   {% if messages %}
   <script>
@@ -45,7 +56,6 @@
       {% endfor %}
     `;
 
-      // Mapa categoria -> título
       let categoriasTitulos = {
         "success": "Sucesso",
         "danger": "Erro",
@@ -56,10 +66,7 @@
       let primeiraCategoria = "{{ messages[0][0] }}";
       let titulo = categoriasTitulos[primeiraCategoria] || "Aviso";
 
-      // Define título do header
       $('#toastHeader strong').text(titulo);
-
-      // Ajusta cor do header conforme categoria
       $('#toastHeader')
         .removeClass(function (index, className) {
           return (className.match(/bg-\S+/g) || []).join(' ');
@@ -67,7 +74,6 @@
         .addClass('bg-' + primeiraCategoria)
         .addClass('text-white');
 
-      // Preenche corpo
       $('#toastBody').html(htmlMensagens);
 
       const toast = new bootstrap.Toast($('#liveToast'));
@@ -77,9 +83,6 @@
   {% endif %}
   {% endwith %}
 
-
-
-  <!-- Conteúdo principal -->
   {% block conteudo %}{% endblock %}
 
 </body>
