@@ -12,7 +12,7 @@
   <hr>
 
   <!-- Filtros -->
-  <form id="filtroForm" method="get" action="{{ url_for('transacionadores_bp.transacionadores') }}" class="mb-3">
+  <form id="filtroForm" method="get" action="{{ url_for('transacionadores_bp.transacionadores') }}" class="mb-3" autocomplete="off">
     <!-- Selecionar status -->
     <div class="row align-items-center">
       <div class="col-lg-4 col-md-5 mb-3 mb-md-0">
@@ -32,7 +32,7 @@
       <div class="col-lg-8 col-md-7">
         <div class="d-flex">
           <input type="search" name="buscar" id="buscar" value="{{ request.args.get('buscar', '') }}"
-            class="form-control me-2" placeholder="Filtrar por nome ou código...">
+            class="form-control me-2" placeholder="Filtrar por nome ou código..." autocomplete="off">
           <button class="btn btn-outline-primary" type="submit">Pesquisar</button>
         </div>
       </div>
