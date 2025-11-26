@@ -12,7 +12,8 @@
   <hr>
 
   <!-- Filtros -->
-  <form id="filtroForm" method="get" action="{{ url_for('transacionadores_bp.transacionadores') }}" class="mb-3" autocomplete="off">
+  <form id="filtroForm" method="get" action="{{ url_for('transacionadores_bp.transacionadores') }}" class="mb-3"
+    autocomplete="off">
     <!-- Selecionar status -->
     <div class="row align-items-center">
       <div class="col-lg-4 col-md-5 mb-3 mb-md-0">
@@ -48,7 +49,7 @@
         <tr>
           <th class="sortable" data-col="0">Código</th>
           <th class="sortable" data-col="1">Nome</th>
-          <th class="sortable" data-col="2">Última Atualização</th>
+          <th class="sortable d-none d-md-table-cell" data-col="2">Última Atualização</th>
           <th>Ações</th>
         </tr>
       </thead>
@@ -57,12 +58,11 @@
         <tr>
           <td>{{ tra_id.TraCod }}</td>
           <td>{{ tra_id.TraNom }}</td>
-          <td>
-            {# Formata a data se ela existir, senão exibe um traço #}
+          <td class="d-none d-md-table-cell">
             {% if tra_id.UltimaAtualizacao %}
               {{ tra_id.UltimaAtualizacao.strftime('%d/%m/%Y %H:%M') }}
             {% else %}
-              -
+            -
             {% endif %}
           </td>
           <td>
