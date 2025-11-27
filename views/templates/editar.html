@@ -25,7 +25,8 @@
       <!-- Telefone celular -->
       <div class="col-md-6 mb-3">
         <label class="form-label">Telefone Celular</label>
-        <input id="inputCelular" type="tel" class="form-control" name="inputCelular">
+        <input id="inputCelular" type="tel" class="form-control" name="inputCelular"
+          value="{{ form_data.inputCelular if form_data else '' }}">
         <div class="d-flex form-text">
           <div class="me-1">Atual: </div>
           <div id="celularHelp">{{ transacionadores.TraCelular or '' }}</div>
@@ -35,7 +36,8 @@
       <!-- Telefone fixo -->
       <div class="col-md-6 mb-3">
         <label class="form-label">Telefone Fixo</label>
-        <input id="inputTelefoneFixo" type="tel" class="form-control" name="inputTelefoneFixo">
+        <input id="inputTelefoneFixo" type="tel" class="form-control" name="inputTelefoneFixo"
+          value="{{ form_data.inputTelefoneFixo if form_data else '' }}">
         <div class="d-flex form-text">
           <div class="me-1">Atual: </div>
           <div id="fixoHelp">{{ transacionadores.TraFone or '' }}</div>
@@ -46,7 +48,8 @@
     <!-- e-mail -->
     <div class="mb-3">
       <label class="form-label">Email</label>
-      <input id="inputEmail" type="email" class="form-control" name="inputEmail" maxlength="60" required>
+      <input id="inputEmail" type="email" class="form-control" name="inputEmail" maxlength="60" required
+        value="{{ form_data.inputEmail if form_data else '' }}">
       <div class="d-flex form-text">
         <div class="me-1">Atual: </div>
         <div id="emailHelp">{{ transacionadores.TraEmail or '' }}</div>
@@ -58,26 +61,30 @@
       <!-- CEP -->
       <div class="col-md-4 mb-3">
         <label class="form-label">CEP</label>
-        <input id="inputCep" type="text" class="form-control" name="inputCep" maxlength="8" required>
+        <input id="inputCep" type="text" class="form-control" name="inputCep" maxlength="8" required
+          value="{{ form_data.inputCep if form_data else '' }}">
         <div id="cepMensagem" class="form-text text-danger"></div>
       </div>
       <!-- Estado -->
       <div class="col-md-4 mb-3">
         <label class="form-label">Estado</label>
-        <input id="inputEstado" type="text" class="form-control" name="inputEstado" readonly>
+        <input id="inputEstado" type="text" class="form-control" name="inputEstado" readonly
+          value="{{ form_data.inputEstado if form_data else '' }}">
         <input type="hidden" id="inputEstadoCod" name="inputEstadoCod">
       </div>
       <!-- Cidade -->
       <div class="col-md-4 mb-3">
         <label class="form-label">Cidade</label>
-        <input id="inputCidade" type="text" class="form-control" name="inputCidade" readonly>
+        <input id="inputCidade" type="text" class="form-control" name="inputCidade" readonly
+          value="{{ form_data.inputCidade if form_data else '' }}">
         <input type="hidden" id="inputMunicipioCod" name="inputMunicipioCod">
       </div>
     </div>
     <!-- Bairro -->
     <div class="mb-3">
       <label class="form-label">Bairro</label>
-      <input id="inputBairro" type="text" class="form-control" name="inputBairro" maxlength="40" required>
+      <input id="inputBairro" type="text" class="form-control" name="inputBairro" maxlength="40" required
+        value="{{ form_data.inputBairro if form_data else '' }}">
     </div>
 
     <!-- Endereço: Rua, Número -->
@@ -85,18 +92,21 @@
       <!-- Rua -->
       <div class="col-md-8 mb-3">
         <label class="form-label">Rua</label>
-        <input id="inputRua" type="text" class="form-control" name="inputRua" maxlength="50" required>
+        <input id="inputRua" type="text" class="form-control" name="inputRua" maxlength="50" required
+          value="{{ form_data.inputRua if form_data else '' }}">
       </div>
       <!-- Número -->
       <div class="col-md-4 mb-3">
         <label class="form-label">Número</label>
-        <input id="inputNumero" type="text" class="form-control" name="inputNumero" maxlength="6" required>
+        <input id="inputNumero" type="text" class="form-control" name="inputNumero" maxlength="6" required
+          value="{{ form_data.inputNumero if form_data else '' }}">
       </div>
     </div>
     <!-- Complemento -->
     <div class="mb-3">
       <label class="form-label">Complemento</label>
-      <input id="inputComplemento" type="text" class="form-control" name="inputComplemento" maxlength="15">
+      <input id="inputComplemento" type="text" class="form-control" name="inputComplemento" maxlength="15"
+        value="{{ form_data.inputComplemento if form_data else '' }}">
     </div>
 
     <!-- Salvar e cancelar -->
