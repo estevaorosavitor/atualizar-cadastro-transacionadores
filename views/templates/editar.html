@@ -108,26 +108,21 @@
 </div>
 
 <script>
-  // Valida telefone 
   $(document).ready(function () {
-
-    const telefoneMask = {
+    const telefoneMaskOptions = {
       mask: ['(99) 9999-9999', '(99) 99999-9999'],
       keepStatic: true
     };
 
     // Aplica máscara nos inputs
-    $('#inputCelular').inputmask(telefoneMask);
-    $('#inputTelefoneFixo').inputmask(telefoneMask);
+    $('#inputCelular').inputmask(telefoneMaskOptions);
+    $('#inputTelefoneFixo').inputmask(telefoneMaskOptions);
 
-    // Função para limpar número
+
     function tratarNumero(valor) {
-
       if (!valor) return "";
-
       // Remove tudo que não é número
       valor = valor.replace(/\D/g, "");
-
       // Remove zero inicial
       if (valor.startsWith("0")) {
         valor = valor.substring(1);
@@ -137,36 +132,22 @@
     }
 
     function aplicarMascaraEmTexto(idHelp, valorOriginal) {
-
-      // Trata número
       let numero = tratarNumero(valorOriginal);
-
-      // Remove máscara anterior (IMPORTANTÍSSIMO!)
       $(idHelp).inputmask("remove");
       $(idHelp).removeAttr("data-inputmask");
-
-      // Atualiza texto tratado
       $(idHelp).text(numero);
-
-      // Reaplica máscara agora SIM com o novo valor
-      Inputmask(telefoneMask).mask(idHelp);
+      Inputmask(telefoneMaskOptions).mask(idHelp);
     }
 
-    // Pega textos originais
+    // Inicialização das Máscaras ---
     let fixoOriginal = $("#fixoHelp").text();
     let celularOriginal = $("#celularHelp").text();
 
-    // Aplica o tratamento + máscara
     aplicarMascaraEmTexto("#fixoHelp", fixoOriginal);
     aplicarMascaraEmTexto("#celularHelp", celularOriginal);
-  });
 
-
-  // Buscar cep e atualiza inputs
-  $(document).ready(function () {
-
+    // Busca de CEP ao perder o foco
     $("#inputCep").on("blur", function () {
-
       let cep = $(this).val().trim();
       $("#cepMensagem").text("");
 
@@ -181,14 +162,12 @@
         data: { cep: cep },
         success: function (resp) {
           if (resp.encontrado) {
-
             // Visiveis
             $("#inputEstado").val(resp.estado);
             $("#inputCidade").val(resp.cidade);
             // Ocultos
             $("#inputEstadoCod").val(resp.uf);
             $("#inputMunicipioCod").val(resp.municipioCodigo);
-
           } else {
             $("#cepMensagem").text("CEP não cadastrado no GesCooper.");
             $("#inputEstado").val("");
@@ -201,10 +180,7 @@
       });
     });
 
-  });
-
-  $(document).ready(function () {
-
+    // Validação do formulário no envio
     $("#formTransacionador").on("submit", function (e) {
       let fixo = $("#inputTelefoneFixo").val();
       let cel = $("#inputCelular").val();
@@ -213,31 +189,20 @@
       if (!fixo && !cel) {
         e.preventDefault(); // impede recarregar a página
 
-        // === PERSONALIZAÇÃO DO HEADER DO TOAST ===
         let header = $("#toastHeader");
 
-        // Remove classes de fundo anteriores
         header.removeClass(function (index, className) {
           return (className.match(/bg-\S+/g) || []).join(' ');
         });
 
-        // Aplica o estilo atenção (amarelo)
         header.addClass("bg-warning text-white");
-
-        // Título
         $("#toastHeader strong").text("Atenção");
-
-        // Corpo do toast
         $("#toastBody").html('<div class="alert alert-warning m-0">Informe pelo menos <strong>um telefone</strong>.</div>');
 
-        // Exibe o toast
         new bootstrap.Toast($('#liveToast')).show();
       }
     });
-
   });
-
-
 </script>
 
 
