@@ -70,14 +70,16 @@
         <label class="form-label">Estado</label>
         <input id="inputEstado" type="text" class="form-control" name="inputEstado" readonly
           value="{{ form_data.inputEstado if form_data else '' }}">
-        <input type="hidden" id="inputEstadoCod" name="inputEstadoCod">
+        <input type="hidden" id="inputEstadoCod" name="inputEstadoCod"
+          value="{{ form_data.inputEstadoCod if form_data else '' }}">
       </div>
       <!-- Cidade -->
       <div class="col-md-4 mb-3">
         <label class="form-label">Cidade</label>
         <input id="inputCidade" type="text" class="form-control" name="inputCidade" readonly
           value="{{ form_data.inputCidade if form_data else '' }}">
-        <input type="hidden" id="inputMunicipioCod" name="inputMunicipioCod">
+        <input type="hidden" id="inputMunicipioCod" name="inputMunicipioCod"
+          value="{{ form_data.inputMunicipioCod if form_data else '' }}">
       </div>
     </div>
     <!-- Bairro -->

@@ -46,6 +46,8 @@ def editar(tra_id):
             "inputCep": request.form.get("inputCep", ""),
             "inputEstado": request.form.get("inputEstado", ""),
             "inputCidade": request.form.get("inputCidade", ""),
+            "inputEstadoCod": request.form.get("inputEstadoCod", ""),
+            "inputMunicipioCod": request.form.get("inputMunicipioCod", ""),
             "inputBairro": request.form.get("inputBairro", "").strip(),
             "inputRua": request.form.get("inputRua", "").strip(),
             "inputNumero": request.form.get("inputNumero", "").strip(),
