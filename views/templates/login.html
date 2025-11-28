@@ -1,49 +1,76 @@
 {% extends "template.html" %}
 {% block conteudo %}
+<style>
+  body {
+    background-image: url("{{ url_for('static', filename='img/background.jpg') }}");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+  }
+</style>
+<div class="container vh-100 d-flex flex-column flex-md-row align-items-center justify-content-center">
 
-<div class="d-flex justify-content-center align-items-center vh-100">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-lg-4 col-md-6 col-sm-8 col-11">
+  <!-- Lado Esquerdo: Logo e Texto -->
+  <div class="text-center mb-4 mb-md-0">
 
-        <div class="text-center mb-4">
-          <img src="{{ url_for('static', filename='img/logo.png') }}"
-               alt="Logo Cooperja"
-               class="img-fluid"
-               style="max-width: 220px;">
-        </div>
+    <!-- Container para alinhar logo e texto lado a lado no mobile -->
+    <div class="d-flex d-md-block justify-content-center align-items-center">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo Cooperja" class="img-fluid"
+        style="max-width: 150px; max-height: 150px;">
 
-        <div class="card shadow-sm">
-          <div class="card-body">
-            <h5 class="card-title text-center mb-4">
-              Atualização cadastral de transacionadores
-            </h5>
+      <!-- Linha divisória visível apenas no mobile -->
+      <div class="d-md-none mx-3">
+        <div style="border-left: 2px solid #ccc; height: 80px;"></div>
+      </div>
 
-            {% if erro %}
-            <div class="alert alert-danger">{{ erro }}</div>
-            {% endif %}
-
-            <form method="POST" autocomplete="off">
-
-              <div class="mb-3">
-                <label class="form-label">Usuário <span class="text-danger">*</span></label>
-                <input type="text" name="usuario" class="form-control" required>
-              </div>
-
-              <div class="mb-3">
-                <label class="form-label">Senha <span class="text-danger">*</span></label>
-                <input type="password" name="senha" class="form-control" required>
-              </div>
-
-              <button type="submit" class="btn btn-primary w-100">Entrar</button>
-            </form>
-
-          </div>
-        </div>
-
+      <div class="ms-3 ms-md-0 mt-md-2 text-start text-md-center"
+        style="font-size: 18px; font-weight: 500; color: #444;">
+        Atualização cadastral de <br> transacionadores
       </div>
     </div>
+
   </div>
+
+  <!-- Linha Divisória para Desktop -->
+  <div class="d-none d-md-block mx-4">
+    <div style="border-left: 2px solid #ccc; height: 250px;"></div>
+  </div>
+
+  <!-- Lado Direito: Card de Login -->
+  <div style="max-width: 380px; width: 100%;">
+
+    <div class="card shadow-sm p-3">
+      <!-- TÍTULO "Login" somente no desktop/tablet (dentro do card) -->
+      <h4 class="text-center mb-4 d-none d-md-block" style="font-weight: 600;">
+        Login
+      </h4>
+
+      {% if erro %}
+      <div class="alert alert-danger">{{ erro }}</div>
+      {% endif %}
+
+      <form method="POST" autocomplete="off">
+
+        <div class="mb-3">
+          <label class="form-label">Usuário <span class="text-danger">*</span></label>
+          <input type="text" name="usuario" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Senha <span class="text-danger">*</span></label>
+          <input type="password" name="senha" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+          Entrar
+        </button>
+
+      </form>
+
+    </div>
+  </div>
+
 </div>
 
 {% endblock %}
