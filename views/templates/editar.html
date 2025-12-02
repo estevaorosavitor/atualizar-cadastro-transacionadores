@@ -60,6 +60,10 @@
         <label class="form-label">CEP</label>
         <input id="inputCep" type="text" class="form-control" name="inputCep" required
           value="{{ form_data.inputCep if form_data else '' }}">
+        <div class="d-flex form-text">
+          <div class="me-1">Atual: </div>
+          <div id="cepHelp">{{ transacionadores.TraCep or '' }}</div>
+        </div>
         <div id="cepMensagem" class="form-text text-danger"></div>
       </div>
       <!-- Estado -->
@@ -84,21 +88,33 @@
       <label class="form-label">Bairro</label>
       <input id="inputBairro" type="text" class="form-control" name="inputBairro" maxlength="40" required
         value="{{ form_data.inputBairro if form_data else '' }}">
+      <div class="d-flex form-text">
+        <div class="me-1">Atual: </div>
+        <div id="bairroHelp">{{ transacionadores.TraBairro or '' }}</div>
+      </div>
     </div>
 
-    <!-- Endereço: Rua, Número -->
+    <!-- Rua e Número -->
     <div class="row">
       <!-- Rua -->
       <div class="col-md-8 mb-3">
         <label class="form-label">Rua</label>
         <input id="inputRua" type="text" class="form-control" name="inputRua" maxlength="50" required
           value="{{ form_data.inputRua if form_data else '' }}">
+        <div class="d-flex form-text">
+          <div class="me-1">Atual: </div>
+          <div id="ruaHelp">{{ transacionadores.TraEnd or '' }}</div>
+        </div>
       </div>
       <!-- Número -->
       <div class="col-md-4 mb-3">
         <label class="form-label">Número</label>
         <input id="inputNumero" type="text" class="form-control" name="inputNumero" maxlength="6" required
           value="{{ form_data.inputNumero if form_data else '' }}">
+        <div class="d-flex form-text">
+          <div class="me-1">Atual: </div>
+          <div id="numeroHelp">{{ transacionadores.TraNumEnd or '' }}</div>
+        </div>
       </div>
     </div>
     <!-- Complemento -->
@@ -106,6 +122,10 @@
       <label class="form-label">Complemento</label>
       <input id="inputComplemento" type="text" class="form-control" name="inputComplemento" maxlength="15"
         value="{{ form_data.inputComplemento if form_data else '' }}">
+      <div class="d-flex form-text">
+        <div class="me-1">Atual: </div>
+        <div id="complementoHelp">{{ transacionadores.TraComplemento or '' }}</div>
+      </div>
     </div>
 
     <!-- Salvar e cancelar -->
@@ -127,7 +147,7 @@
     $('#inputCelular').inputmask(telefoneMaskOptions);
     $('#inputTelefoneFixo').inputmask(telefoneMaskOptions);
     $('#inputCep').inputmask('99999-999');
-
+    $('#cepHelp').inputmask('99999-999');
 
     function tratarNumero(valor) {
       if (!valor) return "";
