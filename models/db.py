@@ -114,7 +114,12 @@ def get_transacionadores_por_id(tra_id):
             TRIM(TraNom) AS TraNom,
             TRIM(TraFone) AS TraFone,
             TRIM(TraCelular) As TraCelular,
-            TRIM(TraEmail) AS TraEmail
+            TRIM(TraEmail) AS TraEmail,
+            TraCep AS TraCep,
+            TRIM(TraBairro) AS TraBairro,
+            TRIM(TraEnd) AS TraEnd,
+            TRIM(TraNumEnd) AS TraNumEnd,
+            TRIM(TraComplemento) AS TraComplemento
         FROM TRANSACIONADORES
         WHERE 
             TraCod = ?          
