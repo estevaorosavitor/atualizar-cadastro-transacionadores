@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Cypro+Minoan&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
   <style>
     /* Padding somente quando aviso de ambiente estiver ativo */
@@ -29,7 +30,7 @@
   </style>
 </head>
 
-<body class="{% if debug_mode %}debug-padding{% endif %}">
+<body class="{% if debug_mode %}debug-padding{% endif %} {% block body_class %}{% endblock %}">
 
   {% if debug_mode %}
   <div class="alert alert-warning text-center fixed-top m-0 py-2" style="z-index: 2000;">
