@@ -37,7 +37,7 @@ def get_usuario(usuario, senha):
             PP.Nome AS PerfilNome,
             PP.Id AS PerfilId
         FROM CADUSUARIOS AS U
-        INNER JOIN TRANSACIONADORES_1 AS T ON T.TraCod = U.UsuTraCod
+        INNER JOIN TRASACIONADORES AS T ON T.TraCod = U.UsuTraCod
         INNER JOIN PerfilAcessoUsuarios AS P ON P.Usuario_Login = U.UsuCod
         INNER JOIN PerfilAcesso AS PP ON P.PerfilAcesso_Id = PP.Id
         WHERE UsuCod=? AND UsuSenha=?
@@ -59,7 +59,7 @@ def get_transacionadores_por_consultor(cod_consultor, perfil_id=None):
                     TraCod,
                     TraNom,
                     TraCpf
-                FROM TRANSACIONADORES_1 AS T
+                FROM TRASACIONADORES AS T
                 INNER JOIN Cooperja_API.dbo.CarteiraConsultores AS C ON C.ClienteCod = TraCod
                 WHERE 
                     TraSit = 1 -- ativo
@@ -72,7 +72,7 @@ def get_transacionadores_por_consultor(cod_consultor, perfil_id=None):
                 TraCod,
                 TraNom,
                 TraCpf
-            FROM TRANSACIONADORES_1 AS T
+            FROM TRASACIONADORES AS T
             INNER JOIN Cooperja_API.dbo.CarteiraConsultores AS C ON C.ClienteCod = TraCod
             WHERE 
                 C.ConsultorCod = ?
@@ -115,7 +115,7 @@ def get_transacionadores_por_id(tra_id):
             TRIM(TraFone) AS TraFone,
             TRIM(TraCelular) As TraCelular,
             TRIM(TraEmail) AS TraEmail
-        FROM TRANSACIONADORES_1
+        FROM TRASACIONADORES
         WHERE 
             TraCod = ?          
     ''', tra_id) 
@@ -129,7 +129,7 @@ def atualiza_cadastro(tra_cod, telefone, celular, email, usuario):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute('''
-        UPDATE TRANSACIONADORES_1
+        UPDATE TRASACIONADORES
         SET TraFone = ?,
             TraCelular = ?,
             TraEmail = ?,
@@ -192,7 +192,7 @@ def get_transacionadores_atualizados_web_por_consultor(consultor_id):
     query = """
         SELECT DISTINCT L.TraCod
         FROM LOGALTTRANSACIONADOR AS L
-        INNER JOIN TRANSACIONADORES_1 AS T ON T.TraCod = L.TraCod
+        INNER JOIN TRASACIONADORES AS T ON T.TraCod = L.TraCod
         INNER JOIN Cooperja_API.dbo.CarteiraConsultores AS C ON C.ClienteCod = T.TraCod
         WHERE 
             L.LogTraTerminal = 'ATZCADTRA'
