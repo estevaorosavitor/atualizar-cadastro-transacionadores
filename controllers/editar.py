@@ -54,9 +54,11 @@ def editar(tra_id):
             "inputComplemento": request.form.get("inputComplemento", "").strip()
         }
 
+        dependentes = db.get_dependentes_transacionador(tra_id)
+
         if not celular and not fixo:
             flash("Informe pelo menos um telefone (fixo ou celular).", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
 
         # Normalização
         def normalizar_telefone(fone):
@@ -81,11 +83,11 @@ def editar(tra_id):
 
         if celular and celular_normalizado is None:
             flash("Telefone celular inválido. Informe DDD + número.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
 
         if fixo and fixo_normalizado is None:
             flash("Telefone fixo inválido. Informe DDD + número.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
 
         novo_TraFone = ""
         novo_TraCelular = ""
@@ -110,23 +112,23 @@ def editar(tra_id):
         # Valida tamanho
         if len(email) > 60:
             flash("O e-mail deve ter no máximo 60 caracteres.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
 
         # Bloqueia domínio cooperja
         if email.endswith("@cooperja") or email.endswith("@cooperja.com") or "@cooperja." in email:
             flash("Emails @cooperja não são permitidos.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
 
         # Validação simples de formato
         email_regex = r"^[^@]+@[^@]+\.[^@]+$"
         if not re.match(email_regex, email):
             flash("E-mail inválido.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
         
         # Validação de caracteres especiais
         if re.search(r'[<>\s\'"]', email):
             flash("Caractere inválido no e-mail.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
 
 
         # Endereço
@@ -134,7 +136,7 @@ def editar(tra_id):
         # Validação do CEP
         if not cep or len(cep) != 8:
             flash("CEP inválido. Informe um CEP com 8 dígitos.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
         
         estado_cod = request.form.get("inputEstadoCod")
         municipio_cod = request.form.get("inputMunicipioCod")
@@ -142,33 +144,33 @@ def editar(tra_id):
         valida = db.get_cep(cep)
         if not valida or str(valida.uf) != str(estado_cod) or str(valida.municipioCodigo) != str(municipio_cod):
             flash("Dados de CEP inconsistentes.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
 
         
         bairro = request.form.get("inputBairro", "").strip()
         if not bairro or len(bairro) > 40:
             flash("Preencha bairro com no máximo 40 caracteres.")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
         
         rua = request.form.get("inputRua", "").strip()
         if not rua or len(rua) > 50:
             flash("Preencha rua com no máximo 50 caracteres")
-            return redirect(request.url)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
         
         numero = request.form.get("inputNumero", "").strip()
         if not numero or len(numero) > 6:
             flash("Preencha número com no máximo 6 caracteres.")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
         
         complemento = request.form.get("inputComplemento", "").strip()
         if len(complemento) > 15:
             flash("Complemento não pode ultrapassar 15 caracteres.")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
         
         proibidos = r'[<>"]'
         if re.search(proibidos, bairro + rua + numero + (complemento or "")):
             flash("Caractere inválido no endereço.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
 
         # Pegar valores antigos
         original_fone = transacionadores["TraFone"]
@@ -227,8 +229,11 @@ def editar(tra_id):
             #flash(f"{e}.", "danger")
 
     # Se for GET, exibe o formulário
-    return render_template("editar.html", transacionadores=transacionadores)
-
+    dependentes = db.get_dependentes_transacionador(tra_id)
+    return render_template(
+        "editar.html", transacionadores=transacionadores, dependentes=dependentes
+    )
+    
 
 @editar_bp.route("/buscar_cep", methods=["POST"])
 def buscar_cep():
@@ -246,3 +251,49 @@ def buscar_cep():
         "uf": dados.uf,
         "municipioCodigo": dados.municipioCodigo
     })
+
+
+@editar_bp.route("/dependentes/adicionar/<int:tra_id>", methods=["POST"])
+def adicionar_dependente(tra_id):
+    if "consultor_id" not in session:
+        return jsonify({"sucesso": False, "mensagem": "Sessão expirada."}), 401
+
+    try:
+        nome = request.form.get("nome")
+        parentesco = request.form.get("parentesco")
+        if not nome or not parentesco:
+            return jsonify({"sucesso": False, "mensagem": "Nome e parentesco são obrigatórios."}), 400
+
+        db.inserir_dependente(tra_id, nome, parentesco)
+        return jsonify({"sucesso": True, "mensagem": "Dependente adicionado com sucesso!"})
+    except Exception as e:
+        return jsonify({"sucesso": False, "mensagem": f"Erro ao adicionar dependente: {e}"}), 500
+
+
+@editar_bp.route("/dependentes/editar/<int:tra_id>/<int:dep_cod>", methods=["POST"])
+def editar_dependente(tra_id, dep_cod):
+    if "consultor_id" not in session:
+        return jsonify({"sucesso": False, "mensagem": "Sessão expirada."}), 401
+
+    try:
+        nome = request.form.get("nome")
+        parentesco = request.form.get("parentesco")
+        if not nome or not parentesco:
+            return jsonify({"sucesso": False, "mensagem": "Nome e parentesco são obrigatórios."}), 400
+
+        db.atualizar_dependente(tra_id, dep_cod, nome, parentesco)
+        return jsonify({"sucesso": True, "mensagem": "Dependente atualizado com sucesso!"})
+    except Exception as e:
+        return jsonify({"sucesso": False, "mensagem": f"Erro ao atualizar dependente: {e}"}), 500
+
+
+@editar_bp.route("/dependentes/excluir/<int:tra_id>/<int:dep_cod>", methods=["POST"])
+def excluir_dependente(tra_id, dep_cod):
+    if "consultor_id" not in session:
+        return jsonify({"sucesso": False, "mensagem": "Sessão expirada."}), 401
+
+    try:
+        db.excluir_dependente(tra_id, dep_cod)
+        return jsonify({"sucesso": True, "mensagem": "Dependente excluído com sucesso!"})
+    except Exception as e:
+        return jsonify({"sucesso": False, "mensagem": f"Erro ao excluir dependente: {e}"}), 500
