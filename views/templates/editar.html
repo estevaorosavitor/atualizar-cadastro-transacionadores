@@ -144,7 +144,7 @@
           <tr>
             <th>Nome</th>
             <th class="d-none d-md-table-cell">Parentesco</th>
-            <th style="width: 60px;">Ações</th>
+            <th style="width: 90px;">Ações</th>
           </tr>
         </thead>
         <tbody id="tabelaDependentes">
@@ -156,10 +156,10 @@
               <button class="btn btn-sm btn-warning btn-editar-dep" data-bs-toggle="modal"
                 data-bs-target="#modalDependente" data-dep-cod="{{ dep.DepCod }}" data-nome="{{ dep.DepNom }}"
                 data-parentesco="{{ dep.DepGrauParente }}" title="Editar">
-                <i class="fas fa-pencil-alt"></i>
+                <i class="fas fa-pencil-alt" aria-hidden="true"></i>
               </button>
               <button class="btn btn-sm btn-danger btn-excluir-dep" data-dep-cod="{{ dep.DepCod }}" title="Excluir">
-                <i class="fas fa-trash-alt"></i>
+                <i class="fas fa-trash-alt" aria-hidden="true"></i>
               </button>
             </td>
           </tr>
