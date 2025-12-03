@@ -289,3 +289,18 @@ def excluir_dependente(tra_cod, dep_cod):
     cursor.execute("DELETE FROM XTRADEPENDENTESLEVEL1 WHERE TraCod = ? AND DepCod = ?", (tra_cod, dep_cod))
     conn.commit()
     conn.close()
+
+
+def atualizar_dependente(tra_cod, dep_cod, dep_nom, dep_grau_parente):
+    """
+    Atualiza os dados de um dependente existente.
+    """
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute('''
+        UPDATE XTRADEPENDENTESLEVEL1
+        SET DepNom = ?, DepGrauParente = ?
+        WHERE TraCod = ? AND DepCod = ?
+    ''', (dep_nom, dep_grau_parente, tra_cod, dep_cod))
+    conn.commit()
+    conn.close()
