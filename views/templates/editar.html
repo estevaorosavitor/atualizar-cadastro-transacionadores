@@ -128,16 +128,117 @@
       </div>
     </div>
 
+    <hr>
+
+    <!-- Seção de Dependentes -->
+    <div class="mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4>Dependentes</h4>
+        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalDependente"
+          data-modo="adicionar">
+          <i class="fas fa-plus"></i> Adicionar Dependente
+        </button>
+      </div>
+      <table class="table table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Parentesco</th>
+            <th style="width: 120px;">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaDependentes">
+          {% for dep in dependentes %}
+          <tr id="dep-{{ dep.DepCod }}">
+            <td data-label="nome">{{ dep.DepNom }}</td>
+            <td data-label="parentesco">{{ dep.DepGrauParente }}</td>
+            <td>
+              <button class="btn btn-sm btn-warning btn-editar-dep" data-bs-toggle="modal"
+                data-bs-target="#modalDependente" data-dep-cod="{{ dep.DepCod }}" data-nome="{{ dep.DepNom }}"
+                data-parentesco="{{ dep.DepGrauParente }}" title="Editar">
+                <i class="fas fa-pencil-alt"></i>
+              </button>
+              <button class="btn btn-sm btn-danger btn-excluir-dep" data-dep-cod="{{ dep.DepCod }}" title="Excluir">
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </td>
+          </tr>
+          {% else %}
+          <tr id="sem-dependentes">
+            <td colspan="3" class="text-center">Nenhum dependente cadastrado.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
     <!-- Salvar e cancelar -->
     <div class="d-flex justify-content-between mb-4">
       <a href="{{ url_for('transacionadores_bp.transacionadores') }}" class="btn btn-secondary">Cancelar</a>
       <button type="submit" class="btn btn-primary">Salvar</button>
     </div>
   </form>
+
+</div>
+
+<!-- Modal para Adicionar/Editar Dependente -->
+<div class="modal fade" id="modalDependente" tabindex="-1" aria-labelledby="modalDependenteLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalDependenteLabel">Adicionar Dependente</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formDependente">
+          <input type="hidden" id="depCod" name="depCod">
+          <input type="hidden" id="traCod" name="traCod" value="{{ transacionadores.TraCod }}">
+          <div class="mb-3">
+            <label for="depNome" class="form-label">Nome</label>
+            <input type="text" class="form-control" id="depNome" name="nome" required>
+          </div>
+          <div class="mb-3">
+            <label for="depParentesco" class="form-label">Parentesco</label>
+            <input type="text" class="form-control" id="depParentesco" name="parentesco" required>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnSalvarDependente">Salvar</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
   $(document).ready(function () {
+    // =================================================
+    // INÍCIO LÓGICA DEPENDENTES
+    // =================================================
+    const modalDependente = new bootstrap.Modal(document.getElementById('modalDependente'));
+    const traCod = $("#traCod").val();
+
+    $('#modalDependente').on('show.bs.modal', function (event) {
+      const button = $(event.relatedTarget);
+      const modo = button.data('modo');
+      const modal = $(this);
+
+      if (modo === 'adicionar') {
+        modal.find('.modal-title').text('Adicionar Dependente');
+        $('#formDependente')[0].reset();
+        $('#depCod').val('');
+      } else {
+        modal.find('.modal-title').text('Editar Dependente');
+        const depCod = button.data('dep-cod');
+        const nome = button.data('nome');
+        const parentesco = button.data('parentesco');
+        $('#depCod').val(depCod);
+        $('#depNome').val(nome);
+        $('#depParentesco').val(parentesco);
+      }
+    });
+
     const telefoneMaskOptions = {
       mask: ['(99) 9999-9999', '(99) 99999-9999'],
       keepStatic: true
@@ -232,6 +333,77 @@
         new bootstrap.Toast($('#liveToast')).show();
       }
     });
+
+    // Salvar (Adicionar ou Editar) Dependente
+    $("#btnSalvarDependente").on("click", function () {
+      const depCod = $("#depCod").val();
+      const nome = $("#depNome").val().trim();
+      const parentesco = $("#depParentesco").val().trim();
+
+      if (!nome || !parentesco) {
+        alert("Por favor, preencha o nome e o parentesco.");
+        return;
+      }
+
+      let url = `/dependentes/adicionar/${traCod}`;
+      if (depCod) {
+        url = `/dependentes/editar/${traCod}/${depCod}`;
+      }
+
+      $.ajax({
+        url: url,
+        method: "POST",
+        data: { nome: nome, parentesco: parentesco },
+        success: function (response) {
+          if (response.sucesso) {
+            // Recarrega a página para ver a lista atualizada.
+            // Uma abordagem mais avançada seria manipular o DOM para adicionar/editar a linha.
+            location.reload();
+          } else {
+            alert("Erro: " + response.mensagem);
+          }
+        },
+        error: function (xhr) {
+          const errorMsg = xhr.responseJSON ? xhr.responseJSON.mensagem : "Ocorreu um erro inesperado.";
+          alert("Erro: " + errorMsg);
+        }
+      });
+    });
+
+    // Excluir Dependente
+    $("#tabelaDependentes").on("click", ".btn-excluir-dep", function () {
+      const depCod = $(this).data("dep-cod");
+      const nomeDependente = $(this).closest('tr').find('td[data-label="nome"]').text();
+
+      if (confirm(`Tem certeza que deseja excluir o dependente "${nomeDependente}"?`)) {
+        $.ajax({
+          url: `/dependentes/excluir/${traCod}/${depCod}`,
+          method: "POST",
+          success: function (response) {
+            if (response.sucesso) {
+              // Remove a linha da tabela
+              $(`tr#dep-${depCod}`).remove();
+              // Se for a última linha, mostra a mensagem "Nenhum dependente"
+              if ($("#tabelaDependentes tr").length === 0) {
+                $("#tabelaDependentes").append(
+                  '<tr id="sem-dependentes"><td colspan="3" class="text-center">Nenhum dependente cadastrado.</td></tr>'
+                );
+              }
+            } else {
+              alert("Erro: " + response.mensagem);
+            }
+          },
+          error: function (xhr) {
+            const errorMsg = xhr.responseJSON ? xhr.responseJSON.mensagem : "Ocorreu um erro inesperado.";
+            alert("Erro: " + errorMsg);
+          }
+        });
+      }
+    });
+
+    // =================================================
+    // FIM LÓGICA DEPENDENTES
+    // =================================================
   });
 </script>
 
