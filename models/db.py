@@ -227,11 +227,6 @@ def get_todos_transacionadores_atualizados_web():
     return {row[0] for row in rows}
 
 def get_datas_ultima_atualizacao():
-    """
-    Busca a data da última atualização para cada transacionador que já foi atualizado
-    pelo sistema 'ATZCADTRA'.
-    Retorna um dicionário no formato {TraCod: data_ultima_atualizacao}.
-    """
     conn = get_connection()
     cursor = conn.cursor()
     query = """
@@ -244,3 +239,53 @@ def get_datas_ultima_atualizacao():
     rows = cursor.fetchall()
     conn.close()
     return {row.TraCod: row.UltimaAtualizacao for row in rows}
+
+
+def get_dependentes_transacionador(tra_cod):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute('''
+        SELECT
+            TraCod,
+            DepCod,
+            DepNom,
+            DepGrauParente
+        FROM XTRADEPENDENTESLEVEL1
+        WHERE TraCod = ?
+    ''', (tra_cod,))
+    result = dict_from_cursor(cursor)
+    conn.close()
+    return result
+
+
+def inserir_dependente(tra_cod, dep_nom, dep_grau_parente):
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        # Busca o maior DepCod para o transacionador específico
+        cursor.execute("SELECT MAX(DepCod) FROM XTRADEPENDENTESLEVEL1 WHERE TraCod = ?", (tra_cod,))
+        max_dep_cod = cursor.fetchone()[0]
+
+        # Calcula o novo DepCod
+        novo_dep_cod = 1 if max_dep_cod is None else max_dep_cod + 1
+
+        # Insere o novo dependente
+        cursor.execute('''
+            INSERT INTO XTRADEPENDENTESLEVEL1 (TraCod, DepCod, DepNom, DepGrauParente)
+            VALUES (?, ?, ?, ?)
+        ''', (tra_cod, novo_dep_cod, dep_nom, dep_grau_parente))
+        
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        raise e
+    finally:
+        conn.close()
+
+
+def excluir_dependente(tra_cod, dep_cod):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM XTRADEPENDENTESLEVEL1 WHERE TraCod = ? AND DepCod = ?", (tra_cod, dep_cod))
+    conn.commit()
+    conn.close()
