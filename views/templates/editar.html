@@ -143,15 +143,15 @@
         <thead>
           <tr>
             <th>Nome</th>
-            <th>Parentesco</th>
-            <th style="width: 120px;">Ações</th>
+            <th class="d-none d-md-table-cell">Parentesco</th>
+            <th style="width: 60px;">Ações</th>
           </tr>
         </thead>
         <tbody id="tabelaDependentes">
           {% for dep in dependentes %}
           <tr id="dep-{{ dep.DepCod }}">
             <td data-label="nome">{{ dep.DepNom }}</td>
-            <td data-label="parentesco">{{ dep.DepGrauParente }}</td>
+            <td data-label="parentesco" class="d-none d-md-table-cell">{{ dep.DepGrauParente }}</td>
             <td>
               <button class="btn btn-sm btn-warning btn-editar-dep" data-bs-toggle="modal"
                 data-bs-target="#modalDependente" data-dep-cod="{{ dep.DepCod }}" data-nome="{{ dep.DepNom }}"
