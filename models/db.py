@@ -119,7 +119,8 @@ def get_transacionadores_por_id(tra_id):
             TRIM(TraBairro) AS TraBairro,
             TRIM(TraEnd) AS TraEnd,
             TRIM(TraNumEnd) AS TraNumEnd,
-            TRIM(TraComplemento) AS TraComplemento
+            TRIM(TraComplemento) AS TraComplemento,
+            TraFoto
         FROM TRANSACIONADORES
         WHERE 
             TraCod = ?          
@@ -130,7 +131,7 @@ def get_transacionadores_por_id(tra_id):
     return result[0] if result else None
 
 
-def atualiza_cadastro(tra_cod, telefone, celular, email, usuario):
+def atualiza_cadastro(tra_cod, telefone, celular, email, usuario, foto):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute('''
@@ -140,9 +141,10 @@ def atualiza_cadastro(tra_cod, telefone, celular, email, usuario):
             TraEmail = ?,
             TraDatAlteracao = GETDATE(), 
             TraUsuCod = ?,
-            TraWrkNom = 'ATZCADTRA'
+            TraWrkNom = 'ATZCADTRA',
+            TraFoto = ?
         WHERE TraCod = ?
-    ''', (telefone, celular, email, usuario, tra_cod))
+    ''', (telefone, celular, email, usuario, foto, tra_cod))
     conn.commit()
     conn.close()
 
@@ -248,8 +250,8 @@ def get_dependentes_transacionador(tra_cod):
         SELECT
             TraCod,
             DepCod,
-            DepNom,
-            DepGrauParente
+            TRIM(DepNom) AS DepNom,
+            TRIM(DepGrauParente) AS DepGrauParente
         FROM XTRADEPENDENTESLEVEL1
         WHERE TraCod = ?
     ''', (tra_cod,))
