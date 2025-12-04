@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, session, request, jsonify, flash
 from models import db
 import re
+import base64
 
 editar_bp = Blueprint("editar_bp", __name__)
 
@@ -27,8 +28,33 @@ def editar(tra_id):
         flash("Associado não encontrado.", "danger")
         return redirect(url_for("transacionadores_bp.transacionadores"))
 
+    # Converte a foto para base64 para ser exibida no HTML
+    foto_base64 = None
+    if transacionadores.get("TraFoto"):
+        foto_base64 = base64.b64encode(transacionadores["TraFoto"]).decode('utf-8')
+
     # Se for POST, atualiza e redireciona
     if request.method == "POST":
+
+        # --- LÓGICA DA FOTO ---
+        nova_foto = request.files.get("inputFoto")
+        hidden_foto_base64 = request.form.get("hiddenFoto")
+        foto_binaria = None
+
+        if nova_foto and nova_foto.filename != '':
+            # 1. Prioridade: um novo arquivo foi enviado.
+            foto_binaria = nova_foto.read()
+            # Limite de 5MB para a foto
+            if len(foto_binaria) > 5 * 1024 * 1024:
+                flash("A foto não pode ser maior que 5MB.", "danger")
+                return redirect(request.url)
+        elif hidden_foto_base64 and hidden_foto_base64.startswith('data:image'):
+            # 2. Se não, verifica se há uma foto no campo oculto (após erro de validação).
+            img_data = hidden_foto_base64.split(',')[1]
+            foto_binaria = base64.b64decode(img_data)
+        else:
+            # 3. Se não, mantém a foto original do banco.
+            foto_binaria = transacionadores.get("TraFoto")
 
         # Telefone
         raw_celular = request.form.get("inputCelular", "")
@@ -53,6 +79,12 @@ def editar(tra_id):
             "inputNumero": request.form.get("inputNumero", "").strip(),
             "inputComplemento": request.form.get("inputComplemento", "").strip()
         }
+        
+        # Adiciona a foto (nova ou existente) ao form_data para repopular em caso de erro.
+        if foto_binaria:
+            form_data["foto_base64"] = base64.b64encode(foto_binaria).decode('utf-8')
+        else:
+            form_data["foto_base64"] = None
 
         dependentes = db.get_dependentes_transacionador(tra_id)
 
@@ -197,12 +229,18 @@ def editar(tra_id):
                 f"Alterado campo EMAIL: Valor Original = {original_email or ''}, Valor Novo = {email}"
             )
 
+        # Verifica se uma nova foto foi enviada
+        if nova_foto and nova_foto.filename != '':
+            alteracoes.append(
+                "Alterado campo FOTO: Uma nova foto foi enviada."
+            )
+
         try:
             # Pegar usuário logado
             usuario = session.get("consultor_usuario")
 
             # Atualiza no banco
-            db.atualiza_cadastro(tra_id, novo_TraFone, novo_TraCelular, email, usuario)
+            db.atualiza_cadastro(tra_id, novo_TraFone, novo_TraCelular, email, usuario, foto_binaria)
 
             # Inserir dados de endereço
             db.inserir_dados_endereco(
@@ -217,7 +255,6 @@ def editar(tra_id):
                 complemento=complemento
             )
 
-
             # Registra logs
             for alt in alteracoes:
                 db.registrar_log_transacionador(tra_id, usuario, alt)
@@ -231,7 +268,7 @@ def editar(tra_id):
     # Se for GET, exibe o formulário
     dependentes = db.get_dependentes_transacionador(tra_id)
     return render_template(
-        "editar.html", transacionadores=transacionadores, dependentes=dependentes
+        "editar.html", transacionadores=transacionadores, dependentes=dependentes, foto_base64=foto_base64
     )
     
 
