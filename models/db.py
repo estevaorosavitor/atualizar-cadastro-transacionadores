@@ -134,19 +134,25 @@ def get_transacionadores_por_id(tra_id):
 def atualiza_cadastro(tra_cod, telefone, celular, email, usuario, foto):
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute('''
+
+    sql = '''
         UPDATE TRANSACIONADORES
         SET TraFone = ?,
             TraCelular = ?,
             TraEmail = ?,
-            TraDatAlteracao = GETDATE(), 
+            TraDatAlteracao = GETDATE(),
             TraUsuCod = ?,
             TraWrkNom = 'ATZCADTRA',
-            TraFoto = ?
+            TraFoto = CAST(? AS VARBINARY(MAX))
         WHERE TraCod = ?
-    ''', (telefone, celular, email, usuario, foto, tra_cod))
+    '''
+
+    cursor.execute(sql, (telefone, celular, email, usuario, foto, tra_cod))
+
     conn.commit()
     conn.close()
+
+
 
 
 def registrar_log_transacionador(tra_cod, usuario, alteracao):
@@ -278,6 +284,7 @@ def inserir_dependente(tra_cod, dep_nom, dep_grau_parente):
         ''', (tra_cod, novo_dep_cod, dep_nom, dep_grau_parente))
         
         conn.commit()
+        return novo_dep_cod
     except Exception as e:
         conn.rollback()
         raise e
