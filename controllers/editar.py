@@ -38,23 +38,26 @@ def editar(tra_id):
 
         # --- LÓGICA DA FOTO ---
         nova_foto = request.files.get("inputFoto")
-        hidden_foto_base64 = request.form.get("hiddenFoto")
+        hidden_foto = request.form.get("hiddenFoto")
+        foto_original_db = transacionadores.get("TraFoto")
         foto_binaria = None
 
         if nova_foto and nova_foto.filename != '':
             # 1. Prioridade: um novo arquivo foi enviado.
             foto_binaria = nova_foto.read()
-            # Limite de 5MB para a foto
             if len(foto_binaria) > 5 * 1024 * 1024:
                 flash("A foto não pode ser maior que 5MB.", "danger")
                 return redirect(request.url)
-        elif hidden_foto_base64 and hidden_foto_base64.startswith('data:image'):
-            # 2. Se não, verifica se há uma foto no campo oculto (após erro de validação).
-            img_data = hidden_foto_base64.split(',')[1]
+        elif hidden_foto and hidden_foto.startswith('data:image'):
+            # 2. Se não, usa a foto do campo oculto (pode ser a original ou uma nova pré-visualizada).
+            img_data = hidden_foto.split(',')[1]
             foto_binaria = base64.b64decode(img_data)
+        elif not hidden_foto and foto_original_db:
+            # 3. Se o campo oculto está vazio, significa que a foto foi removida.
+            foto_binaria = None
         else:
-            # 3. Se não, mantém a foto original do banco.
-            foto_binaria = transacionadores.get("TraFoto")
+            # 4. Se nada mudou, mantém a foto original.
+            foto_binaria = foto_original_db
 
         # Telefone
         raw_celular = request.form.get("inputCelular", "")
@@ -229,11 +232,10 @@ def editar(tra_id):
                 f"Alterado campo EMAIL: Valor Original = {original_email or ''}, Valor Novo = {email}"
             )
 
-        # Verifica se uma nova foto foi enviada
-        if nova_foto and nova_foto.filename != '':
-            alteracoes.append(
-                "Alterado campo FOTO: Uma nova foto foi enviada."
-            )
+        # Verifica alteração na FOTO (adição, remoção ou troca)
+        if foto_original_db != foto_binaria:
+            log_foto = "Alterado campo FOTO: " + ("Nova foto adicionada." if foto_binaria else "Foto removida.")
+            alteracoes.append(log_foto)
 
         try:
             # Pegar usuário logado
