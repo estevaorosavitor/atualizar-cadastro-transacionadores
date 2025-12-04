@@ -256,8 +256,8 @@ def get_dependentes_transacionador(tra_cod):
         SELECT
             TraCod,
             DepCod,
-            TRIM(DepNom) AS DepNom,
-            TRIM(DepGrauParente) AS DepGrauParente
+            UPPER(TRIM(DepNom)) AS DepNom,
+            UPPER(TRIM(DepGrauParente)) AS DepGrauParente
         FROM XTRADEPENDENTESLEVEL1
         WHERE TraCod = ?
     ''', (tra_cod,))
@@ -280,7 +280,7 @@ def inserir_dependente(tra_cod, dep_nom, dep_grau_parente):
         # Insere o novo dependente
         cursor.execute('''
             INSERT INTO XTRADEPENDENTESLEVEL1 (TraCod, DepCod, DepNom, DepGrauParente)
-            VALUES (?, ?, ?, ?)
+            VALUES (?, ?, UPPER(?), UPPER(?))
         ''', (tra_cod, novo_dep_cod, dep_nom, dep_grau_parente))
         
         conn.commit()
@@ -301,14 +301,11 @@ def excluir_dependente(tra_cod, dep_cod):
 
 
 def atualizar_dependente(tra_cod, dep_cod, dep_nom, dep_grau_parente):
-    """
-    Atualiza os dados de um dependente existente.
-    """
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute('''
         UPDATE XTRADEPENDENTESLEVEL1
-        SET DepNom = ?, DepGrauParente = ?
+        SET DepNom = UPPER(TRIM(?)), DepGrauParente = UPPER(TRIM(?))
         WHERE TraCod = ? AND DepCod = ?
     ''', (dep_nom, dep_grau_parente, tra_cod, dep_cod))
     conn.commit()
