@@ -16,18 +16,16 @@
       <!-- Coluna da Foto -->
       <div class="col-md-3 text-center">
         <div class="mb-2">
-          {# Prioriza a foto do form_data (em caso de erro) ou usa a foto inicial (no GET) #}
           {% set foto_a_exibir = form_data.foto_base64 if form_data else foto_base64 %}
           {% if foto_a_exibir %}
           <img id="previewFoto" src="data:image/jpeg;base64,{{ foto_a_exibir }}" alt="Foto do Transacionador"
             class="img-thumbnail" style="width: 150px; height: 150px; object-fit: cover;">
           {% else %}
-          <img id="previewFoto" src="https://via.placeholder.com/150" alt="Foto Padrão" class="img-thumbnail"
+          <img id="previewFoto" src="{{ url_for('static', filename='img/user-solid-full.svg') }}" alt="Foto Padrão" class="img-thumbnail"
             style="width: 150px; height: 150px; object-fit: cover;">
           {% endif %}
         </div>
         <input class="form-control form-control-sm" type="file" id="inputFoto" name="inputFoto" accept="image/*">
-        <div class="form-text">(máx 5MB).</div>
       </div>
 
       <!-- Coluna dos Dados -->
