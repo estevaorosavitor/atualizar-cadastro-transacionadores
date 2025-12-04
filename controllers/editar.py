@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, session, request, jsonify, flash
+from flask import Blueprint, render_template, redirect, url_for, session, request, jsonify, flash, current_app
 from models import db
 import re
 import base64
@@ -289,7 +289,8 @@ def editar(tra_id):
             return redirect(url_for("transacionadores_bp.transacionadores"))
         except Exception as e:
             flash("Erro inesperado ao atualizar. Contate o TI.", "danger")
-            flash(f"{e}.", "danger")
+            if current_app.config['DEBUG']:
+                flash(f"DEBUG: {e}", "danger")
 
     return render_template(
         "editar.html", transacionadores=transacionadores, dependentes=dependentes, foto_base64=foto_base64, foto_prefixo=foto_prefixo
