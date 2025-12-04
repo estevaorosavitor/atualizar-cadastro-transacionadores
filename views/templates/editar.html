@@ -9,23 +9,23 @@
 
   <form id="formTransacionador" method="POST" autocomplete="off"
     action="{{ url_for('editar_bp.editar', tra_id=transacionadores.TraCod) }}">
-    <input type="hidden" id="hiddenFoto" name="hiddenFoto">
+    <input type="hidden" id="hiddenFoto" name="hiddenFoto" value="{{ form_data.foto_base64_completo if form_data else (foto_prefixo ~ foto_base64 if foto_base64 else '') }}">
 
     <!-- Foto e Dados do Transacionador -->
     <div class="row align-items-center mb-3">
       <!-- Coluna da Foto -->
       <div class="col-md-3 text-center">
         <div class="mb-2">
-          {% set foto_a_exibir = form_data.foto_base64 if form_data else foto_base64 %}
+          {% set foto_a_exibir = form_data.foto_base64_completo if form_data and form_data.foto_base64_completo else (foto_prefixo ~ foto_base64 if foto_base64 else None) %}
           {% if foto_a_exibir %}
-          <img id="previewFoto" src="data:image/jpeg;base64,{{ foto_a_exibir }}" alt="Foto do Transacionador"
+          <img id="previewFoto" src="{{ foto_a_exibir }}" alt="Foto do Transacionador"
             class="img-thumbnail" style="width: 150px; height: 150px; object-fit: cover;">
           {% else %}
-          <img id="previewFoto" src="{{ url_for('static', filename='img/user-solid-full.svg') }}" alt="Foto Padrão" class="img-thumbnail"
-            style="width: 150px; height: 150px; object-fit: cover;">
+          <img id="previewFoto" src="{{ url_for('static', filename='img/user-solid-full.svg') }}" alt="Foto Padrão"
+            class="img-thumbnail" style="width: 150px; height: 150px; object-fit: cover;">
           {% endif %}
-        </div>
-        <input class="form-control form-control-sm" type="file" id="inputFoto" name="inputFoto" accept="image/*">
+        </div>        
+        <input class="form-control form-control-sm" type="file" id="inputFoto" accept="image/*">
       </div>
 
       <!-- Coluna dos Dados -->
@@ -233,26 +233,50 @@
 <script>
   $(document).ready(function () {
 
-    // Se a página for recarregada com uma foto (após erro de validação),
-    // preenchemos o campo oculto para que a foto não se perca.
-    const initialFotoSrc = $("#previewFoto").attr("src");
-    if (initialFotoSrc && initialFotoSrc.startsWith("data:image")) {
-      $("#hiddenFoto").val(initialFotoSrc);
+    // Função de redimensionamento via Canvas
+    function resizeImage(file, maxWidth = 600, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const scaleFactor = maxWidth / img.width;
+
+            canvas.width = maxWidth;
+            canvas.height = img.height * scaleFactor;
+
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            // Converte para JPEG reduzido
+            const resizedBase64 = canvas.toDataURL("image/jpeg", quality);
+            resolve(resizedBase64);
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
 
-    // Preview da foto
-    $("#inputFoto").on("change", function (event) {
+
+    // Substitui seu evento atual
+    $("#inputFoto").on("change", async function (event) {
       const file = event.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          $("#previewFoto").attr("src", e.target.result);
-          // Ao selecionar uma nova foto, atualiza o campo oculto.
-          $("#hiddenFoto").val(e.target.result);
-        };
-        reader.readAsDataURL(file);
-      }
+      if (!file) return;
+
+      // Redimensiona
+      const resizedBase64 = await resizeImage(file);
+
+      // Atualiza preview
+      $("#previewFoto").attr("src", resizedBase64);
+
+      // Atualiza campo oculto
+      $("#hiddenFoto").val(resizedBase64);
     });
+
 
     const modalDependente = new bootstrap.Modal(document.getElementById('modalDependente'));
     const traCod = $("#traCod").val();
@@ -395,9 +419,45 @@
         data: { nome: nome, parentesco: parentesco },
         success: function (response) {
           if (response.sucesso) {
-            // Recarrega a página para ver a lista atualizada.
-            // Uma abordagem mais avançada seria manipular o DOM para adicionar/editar a linha.
-            location.reload();
+            const dep = response.dependente;
+
+            if (depCod) {
+              // --- MODO EDIÇÃO: Atualiza a linha existente ---
+              const linha = $(`#dep-${depCod}`);
+              linha.find('td[data-label="nome"]').text(dep.DepNom);
+              linha.find('td[data-label="parentesco"]').text(dep.DepGrauParente);
+              
+              // Atualiza os atributos data-* no botão de editar para a próxima vez que o modal for aberto
+              const btnEditar = linha.find('.btn-editar-dep');
+              btnEditar.data('nome', dep.DepNom);
+              btnEditar.data('parentesco', dep.DepGrauParente);
+
+            } else {
+              // --- MODO ADIÇÃO: Cria uma nova linha ---
+              // Remove a mensagem "Nenhum dependente" se ela existir
+              $("#sem-dependentes").remove();
+
+              const novaLinha = `
+                <tr id="dep-${dep.DepCod}">
+                  <td data-label="nome">${dep.DepNom}</td>
+                  <td data-label="parentesco" class="d-none d-md-table-cell">${dep.DepGrauParente}</td>
+                  <td>
+                    <button class="btn btn-sm btn-warning btn-editar-dep" data-bs-toggle="modal"
+                      data-bs-target="#modalDependente" data-dep-cod="${dep.DepCod}" data-nome="${dep.DepNom}"
+                      data-parentesco="${dep.DepGrauParente}" title="Editar">
+                      <i class="fas fa-pencil-alt" aria-hidden="true"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger btn-excluir-dep" data-dep-cod="${dep.DepCod}" title="Excluir">
+                      <i class="fas fa-trash-alt" aria-hidden="true"></i>
+                    </button>
+                  </td>
+                </tr>
+              `;
+              $("#tabelaDependentes").append(novaLinha);
+            }
+
+            // Fecha o modal
+            modalDependente.hide();
           } else {
             alert("Erro: " + response.mensagem);
           }
