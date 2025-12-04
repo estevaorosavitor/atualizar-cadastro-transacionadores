@@ -2,6 +2,8 @@ from flask import Blueprint, render_template, redirect, url_for, session, reques
 from models import db
 import re
 import base64
+from PIL import Image
+import io
 
 editar_bp = Blueprint("editar_bp", __name__)
 
@@ -30,34 +32,58 @@ def editar(tra_id):
 
     # Converte a foto para base64 para ser exibida no HTML
     foto_base64 = None
+    # Define o prefixo correto para a imagem que vem do banco (BMP)
+    foto_prefixo = "data:image/bmp;base64,"
     if transacionadores.get("TraFoto"):
         foto_base64 = base64.b64encode(transacionadores["TraFoto"]).decode('utf-8')
+
+    # Se for GET, exibe o formulário
+    dependentes = db.get_dependentes_transacionador(tra_id)
 
     # Se for POST, atualiza e redireciona
     if request.method == "POST":
 
-        # --- LÓGICA DA FOTO ---
-        nova_foto = request.files.get("inputFoto")
         hidden_foto = request.form.get("hiddenFoto")
-        foto_original_db = transacionadores.get("TraFoto")
         foto_binaria = None
 
-        if nova_foto and nova_foto.filename != '':
-            # 1. Prioridade: um novo arquivo foi enviado.
-            foto_binaria = nova_foto.read()
-            if len(foto_binaria) > 5 * 1024 * 1024:
-                flash("A foto não pode ser maior que 5MB.", "danger")
-                return redirect(request.url)
-        elif hidden_foto and hidden_foto.startswith('data:image'):
-            # 2. Se não, usa a foto do campo oculto (pode ser a original ou uma nova pré-visualizada).
-            img_data = hidden_foto.split(',')[1]
-            foto_binaria = base64.b64decode(img_data)
-        elif not hidden_foto and foto_original_db:
-            # 3. Se o campo oculto está vazio, significa que a foto foi removida.
-            foto_binaria = None
+        def reduzir_imagem(img, max_lado=512):
+            largura, altura = img.size
+            maior = max(largura, altura)
+
+            if maior <= max_lado:
+                return img  # já está num tamanho adequado
+
+            fator = maior / max_lado
+            nova_largura = int(largura / fator)
+            nova_altura = int(altura / fator)
+
+            return img.resize((nova_largura, nova_altura), Image.LANCZOS)
+
+        def converter_para_bmp(bytes_img):
+            img = Image.open(io.BytesIO(bytes_img)).convert("RGB")
+
+            # REDIMENSIONA antes de converter
+            img = reduzir_imagem(img, max_lado=512)
+
+            buffer = io.BytesIO()
+            img.save(buffer, format="BMP")
+            return buffer.getvalue()
+
+        # CASO 1: Usuário enviou uma nova foto (redimensionada como JPEG pelo JS)
+        if hidden_foto and hidden_foto.startswith('data:image/jpeg'):
+            base64_data = hidden_foto.split(',')[1]
+            imagem_original = base64.b64decode(base64_data)
+            foto_binaria = converter_para_bmp(imagem_original)
+        
+        # CASO 2: Usuário não mexeu na foto, o hiddenFoto contém o BMP original do banco
+        elif hidden_foto and hidden_foto.startswith('data:image/bmp'):
+            base64_data = hidden_foto.split(',')[1]
+            foto_binaria = base64.b64decode(base64_data)
+
+        # CASO 3: Fallback - se algo der errado ou não houver foto, mantém a do banco
         else:
-            # 4. Se nada mudou, mantém a foto original.
-            foto_binaria = foto_original_db
+            foto_binaria = transacionadores.get("TraFoto")
+
 
         # Telefone
         raw_celular = request.form.get("inputCelular", "")
@@ -82,14 +108,8 @@ def editar(tra_id):
             "inputNumero": request.form.get("inputNumero", "").strip(),
             "inputComplemento": request.form.get("inputComplemento", "").strip()
         }
-        
-        # Adiciona a foto (nova ou existente) ao form_data para repopular em caso de erro.
-        if foto_binaria:
-            form_data["foto_base64"] = base64.b64encode(foto_binaria).decode('utf-8')
-        else:
-            form_data["foto_base64"] = None
 
-        dependentes = db.get_dependentes_transacionador(tra_id)
+        form_data["foto_base64_completo"] = hidden_foto
 
         if not celular and not fixo:
             flash("Informe pelo menos um telefone (fixo ou celular).", "danger")
@@ -233,9 +253,13 @@ def editar(tra_id):
             )
 
         # Verifica alteração na FOTO (adição, remoção ou troca)
+        foto_original_db = transacionadores.get("TraFoto")
         if foto_original_db != foto_binaria:
-            log_foto = "Alterado campo FOTO: " + ("Nova foto adicionada." if foto_binaria else "Foto removida.")
-            alteracoes.append(log_foto)
+            # Se não havia foto antes, foi uma adição. Caso contrário, foi uma troca.
+            if not foto_original_db:
+                alteracoes.append("Alterado campo FOTO: Nova foto adicionada.")
+            else:
+                alteracoes.append("Alterado campo FOTO: Foto trocada.")
 
         try:
             # Pegar usuário logado
@@ -265,12 +289,10 @@ def editar(tra_id):
             return redirect(url_for("transacionadores_bp.transacionadores"))
         except Exception as e:
             flash("Erro inesperado ao atualizar. Contate o TI.", "danger")
-            #flash(f"{e}.", "danger")
+            flash(f"{e}.", "danger")
 
-    # Se for GET, exibe o formulário
-    dependentes = db.get_dependentes_transacionador(tra_id)
     return render_template(
-        "editar.html", transacionadores=transacionadores, dependentes=dependentes, foto_base64=foto_base64
+        "editar.html", transacionadores=transacionadores, dependentes=dependentes, foto_base64=foto_base64, foto_prefixo=foto_prefixo
     )
     
 
@@ -303,8 +325,8 @@ def adicionar_dependente(tra_id):
         if not nome or not parentesco:
             return jsonify({"sucesso": False, "mensagem": "Nome e parentesco são obrigatórios."}), 400
 
-        db.inserir_dependente(tra_id, nome, parentesco)
-        return jsonify({"sucesso": True, "mensagem": "Dependente adicionado com sucesso!"})
+        novo_dep_cod = db.inserir_dependente(tra_id, nome, parentesco)
+        return jsonify({"sucesso": True, "mensagem": "Dependente adicionado com sucesso!", "dependente": {"DepCod": novo_dep_cod, "DepNom": nome, "DepGrauParente": parentesco}})
     except Exception as e:
         return jsonify({"sucesso": False, "mensagem": f"Erro ao adicionar dependente: {e}"}), 500
 
@@ -321,7 +343,7 @@ def editar_dependente(tra_id, dep_cod):
             return jsonify({"sucesso": False, "mensagem": "Nome e parentesco são obrigatórios."}), 400
 
         db.atualizar_dependente(tra_id, dep_cod, nome, parentesco)
-        return jsonify({"sucesso": True, "mensagem": "Dependente atualizado com sucesso!"})
+        return jsonify({"sucesso": True, "mensagem": "Dependente atualizado com sucesso!", "dependente": {"DepCod": dep_cod, "DepNom": nome, "DepGrauParente": parentesco}})
     except Exception as e:
         return jsonify({"sucesso": False, "mensagem": f"Erro ao atualizar dependente: {e}"}), 500
 
