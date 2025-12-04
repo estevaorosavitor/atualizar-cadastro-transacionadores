@@ -117,7 +117,7 @@
     <div class="row">
       <!-- Rua -->
       <div class="col-md-8 mb-3">
-        <label class="form-label">Rua</label>
+        <label class="form-label">Logradouro</label>
         <input id="inputRua" type="text" class="form-control" name="inputRua" maxlength="50" required
           value="{{ form_data.inputRua if form_data else '' }}">
         <div class="d-flex form-text">
@@ -209,7 +209,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="formDependente">
+        <form id="formDependente" autocomplete="off">
           <input type="hidden" id="depCod" name="depCod">
           <input type="hidden" id="traCod" name="traCod" value="{{ transacionadores.TraCod }}">
           <div class="mb-3">
