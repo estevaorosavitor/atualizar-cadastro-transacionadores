@@ -9,12 +9,33 @@
 
   <form id="formTransacionador" method="POST" autocomplete="off"
     action="{{ url_for('editar_bp.editar', tra_id=transacionadores.TraCod) }}">
+    <input type="hidden" id="hiddenFoto" name="hiddenFoto">
 
-    <!-- Transacionador -->
-    <div class="mb-3">
-      <label class="form-label">Transacionador</label>
-      <input id="inputNome" type="text" class="form-control" name="inputNome"
-        value="{{ transacionadores.TraCod }} - {{ transacionadores.TraNom }}" readonly>
+    <!-- Foto e Dados do Transacionador -->
+    <div class="row align-items-center mb-3">
+      <!-- Coluna da Foto -->
+      <div class="col-md-3 text-center">
+        <div class="mb-2">
+          {# Prioriza a foto do form_data (em caso de erro) ou usa a foto inicial (no GET) #}
+          {% set foto_a_exibir = form_data.foto_base64 if form_data else foto_base64 %}
+          {% if foto_a_exibir %}
+          <img id="previewFoto" src="data:image/jpeg;base64,{{ foto_a_exibir }}" alt="Foto do Transacionador"
+            class="img-thumbnail" style="width: 150px; height: 150px; object-fit: cover;">
+          {% else %}
+          <img id="previewFoto" src="https://via.placeholder.com/150" alt="Foto Padrão" class="img-thumbnail"
+            style="width: 150px; height: 150px; object-fit: cover;">
+          {% endif %}
+        </div>
+        <input class="form-control form-control-sm" type="file" id="inputFoto" name="inputFoto" accept="image/*">
+        <div class="form-text">(máx 5MB).</div>
+      </div>
+
+      <!-- Coluna dos Dados -->
+      <div class="col-md-9">
+        <label class="form-label">Transacionador</label>
+        <input id="inputNome" type="text" class="form-control mb-2" name="inputNome"
+          value="{{ transacionadores.TraCod }} - {{ transacionadores.TraNom }}" readonly>
+      </div>
     </div>
 
     <!-- Telefones -->
@@ -213,9 +234,28 @@
 
 <script>
   $(document).ready(function () {
-    // =================================================
-    // INÍCIO LÓGICA DEPENDENTES
-    // =================================================
+
+    // Se a página for recarregada com uma foto (após erro de validação),
+    // preenchemos o campo oculto para que a foto não se perca.
+    const initialFotoSrc = $("#previewFoto").attr("src");
+    if (initialFotoSrc && initialFotoSrc.startsWith("data:image")) {
+      $("#hiddenFoto").val(initialFotoSrc);
+    }
+
+    // Preview da foto
+    $("#inputFoto").on("change", function (event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          $("#previewFoto").attr("src", e.target.result);
+          // Ao selecionar uma nova foto, atualiza o campo oculto.
+          $("#hiddenFoto").val(e.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
     const modalDependente = new bootstrap.Modal(document.getElementById('modalDependente'));
     const traCod = $("#traCod").val();
 
@@ -248,6 +288,7 @@
     $('#inputCelular').inputmask(telefoneMaskOptions);
     $('#inputTelefoneFixo').inputmask(telefoneMaskOptions);
     $('#inputCep').inputmask('99999-999');
+    $('#inputCpf').inputmask('999.999.999-99');
     $('#cepHelp').inputmask('99999-999');
 
     function tratarNumero(valor) {
@@ -400,10 +441,6 @@
         });
       }
     });
-
-    // =================================================
-    // FIM LÓGICA DEPENDENTES
-    // =================================================
   });
 </script>
 
