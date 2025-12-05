@@ -19,10 +19,10 @@
           {% set foto_a_exibir = form_data.foto_base64_completo if form_data and form_data.foto_base64_completo else (foto_prefixo ~ foto_base64 if foto_base64 else None) %}
           {% if foto_a_exibir %}
           <img id="previewFoto" src="{{ foto_a_exibir }}" alt="Foto do Transacionador"
-            class="img-thumbnail" style="width: 150px; height: 150px; object-fit: cover;">
+            class="img-thumbnail" style="width: 150px; height: 150px; object-fit: contain;">
           {% else %}
           <img id="previewFoto" src="{{ url_for('static', filename='img/user-solid-full.svg') }}" alt="Foto Padrão"
-            class="img-thumbnail" style="width: 150px; height: 150px; object-fit: cover;">
+            class="img-thumbnail" style="width: 150px; height: 150px; object-fit: contain;">
           {% endif %}
         </div>        
         <input class="form-control form-control-sm" type="file" id="inputFoto" accept="image/*">
@@ -234,23 +234,36 @@
   $(document).ready(function () {
 
     // Função de redimensionamento via Canvas
-    function resizeImage(file, maxWidth = 600, quality = 0.8) {
+    function resizeImage(file, maxSide = 512, quality = 0.8) { // Renomeado maxWidth para maxSide
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = e => {
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement("canvas");
-            const scaleFactor = maxWidth / img.width;
+            let width = img.width;
+            let height = img.height;
 
-            canvas.width = maxWidth;
-            canvas.height = img.height * scaleFactor;
+            // Calcula as novas dimensões para caber dentro de maxSide, mantendo a proporção
+            if (width > height) {
+              if (width > maxSide) {
+                height *= maxSide / width;
+                width = maxSide;
+              }
+            } else {
+              if (height > maxSide) {
+                width *= maxSide / height;
+                height = maxSide;
+              }
+            }
+
+            canvas.width = width;
+            canvas.height = height;
 
             const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, width, height);
 
-            // Converte para JPEG reduzido
-            const resizedBase64 = canvas.toDataURL("image/jpeg", quality);
+            const resizedBase64 = canvas.toDataURL("image/jpeg", quality); // Converte para JPEG reduzido
             resolve(resizedBase64);
           };
           img.onerror = reject;
@@ -268,7 +281,7 @@
       if (!file) return;
 
       // Redimensiona
-      const resizedBase64 = await resizeImage(file);
+      const resizedBase64 = await resizeImage(file, 512); // Passa o maxSide para a função
 
       // Atualiza preview
       $("#previewFoto").attr("src", resizedBase64);
