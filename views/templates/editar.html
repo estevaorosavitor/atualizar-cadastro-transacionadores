@@ -63,7 +63,7 @@
 
     <!-- e-mail -->
     <div class="mb-3">
-      <label class="form-label">Email</label>
+      <label class="form-label">E-mail</label>
       <input id="inputEmail" type="email" class="form-control" name="inputEmail" maxlength="60" required
         value="{{ form_data.inputEmail if form_data else '' }}">
       <div class="d-flex form-text">
@@ -162,29 +162,25 @@
         <thead>
           <tr>
             <th>Nome</th>
-            <th class="d-none d-md-table-cell">Parentesco</th>
-            <th style="width: 90px;">Ações</th>
+            <th style="width: 150px;">Parentesco</th>
           </tr>
         </thead>
         <tbody id="tabelaDependentes">
           {% for dep in dependentes %}
           <tr id="dep-{{ dep.DepCod }}">
-            <td data-label="nome">{{ dep.DepNom }}</td>
-            <td data-label="parentesco" class="d-none d-md-table-cell">{{ dep.DepGrauParente }}</td>
-            <td>
-              <button class="btn btn-sm btn-warning btn-editar-dep" data-bs-toggle="modal"
-                data-bs-target="#modalDependente" data-dep-cod="{{ dep.DepCod }}" data-nome="{{ dep.DepNom }}"
-                data-parentesco="{{ dep.DepGrauParente }}" title="Editar">
-                <i class="fas fa-pencil-alt" aria-hidden="true"></i>
-              </button>
-              <button class="btn btn-sm btn-danger btn-excluir-dep" data-dep-cod="{{ dep.DepCod }}" title="Excluir">
-                <i class="fas fa-trash-alt" aria-hidden="true"></i>
-              </button>
+            <td data-label="nome">
+              <a href="#" class="text-decoration-none link-primary fw-semibold btn-editar-dep" 
+                 data-bs-toggle="modal" data-bs-target="#modalDependente" 
+                 data-dep-cod="{{ dep.DepCod }}" data-nome="{{ dep.DepNom }}"
+                 data-parentesco="{{ dep.DepGrauParente }}">
+                {{ dep.DepNom }}
+              </a>
             </td>
+            <td data-label="parentesco">{{ dep.DepGrauParente }}</td>
           </tr>
           {% else %}
           <tr id="sem-dependentes">
-            <td colspan="3" class="text-center">Nenhum dependente cadastrado.</td>
+            <td colspan="2" class="text-center">Nenhum dependente cadastrado.</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -227,9 +223,12 @@
           </div>
         </form>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-        <button type="button" class="btn btn-primary" id="btnSalvarDependente">Salvar</button>
+      <div class="modal-footer justify-content-between">
+        <button type="button" class="btn btn-danger" id="btnExcluirDependenteModal" style="display: none;">Excluir</button>
+        <div>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btnSalvarDependente">Salvar</button>
+        </div>
       </div>
     </div>
   </div>
@@ -305,12 +304,14 @@
       const modal = $(this);
 
       if (modo === 'adicionar') {
+        $('#btnExcluirDependenteModal').hide();
         modal.find('.modal-title').text('Adicionar Dependente');
         $('#formDependente')[0].reset();
         $('#depNome').prop('readonly', false); // Permite edição do nome
         $('#depCod').val('');
         $('#depParentesco').val(''); // Garante que o select comece vazio
       } else {
+        $('#btnExcluirDependenteModal').show();
         modal.find('.modal-title').text('Editar Dependente');
         const depCod = button.data('dep-cod');
         const nome = button.data('nome');
@@ -319,6 +320,7 @@
         $('#depParentesco').val(''); // Limpa o campo para forçar seleção
         $('#depCod').val(depCod);
         $('#depNome').val(nome);
+        $('#btnExcluirDependenteModal').data('dep-cod', depCod);
       }
     });
 
@@ -460,18 +462,10 @@
 
               const novaLinha = `
                 <tr id="dep-${dep.DepCod}">
-                  <td data-label="nome">${dep.DepNom}</td>
-                  <td data-label="parentesco" class="d-none d-md-table-cell">${dep.DepGrauParente}</td>
-                  <td>
-                    <button class="btn btn-sm btn-warning btn-editar-dep" data-bs-toggle="modal"
-                      data-bs-target="#modalDependente" data-dep-cod="${dep.DepCod}" data-nome="${dep.DepNom}"
-                      data-parentesco="${dep.DepGrauParente}" title="Editar">
-                      <i class="fas fa-pencil-alt" aria-hidden="true"></i>
-                    </button>
-                    <button class="btn btn-sm btn-danger btn-excluir-dep" data-dep-cod="${dep.DepCod}" title="Excluir">
-                      <i class="fas fa-trash-alt" aria-hidden="true"></i>
-                    </button>
+                  <td data-label="nome">
+                    <a href="#" class="text-decoration-none link-primary fw-semibold btn-editar-dep" data-bs-toggle="modal" data-bs-target="#modalDependente" data-dep-cod="${dep.DepCod}" data-nome="${dep.DepNom}" data-parentesco="${dep.DepGrauParente}">${dep.DepNom}</a>
                   </td>
+                  <td data-label="parentesco">${dep.DepGrauParente}</td>
                 </tr>
               `;
               $("#tabelaDependentes").append(novaLinha);
@@ -491,10 +485,11 @@
     });
 
     // Excluir Dependente
-    $("#tabelaDependentes").on("click", ".btn-excluir-dep", function () {
+    $("#btnExcluirDependenteModal").on("click", function () {
       const depCod = $(this).data("dep-cod");
-      const nomeDependente = $(this).closest('tr').find('td[data-label="nome"]').text();
+      const nomeDependente = $('#depNome').val();
 
+      modalDependente.hide();
       if (confirm(`Tem certeza que deseja excluir o dependente "${nomeDependente}"?`)) {
         $.ajax({
           url: `/dependentes/excluir/${traCod}/${depCod}`,
@@ -506,7 +501,7 @@
               // Se for a última linha, mostra a mensagem "Nenhum dependente"
               if ($("#tabelaDependentes tr").length === 0) {
                 $("#tabelaDependentes").append(
-                  '<tr id="sem-dependentes"><td colspan="3" class="text-center">Nenhum dependente cadastrado.</td></tr>'
+                  '<tr id="sem-dependentes"><td colspan="2" class="text-center">Nenhum dependente cadastrado.</td></tr>'
                 );
               }
             } else {
