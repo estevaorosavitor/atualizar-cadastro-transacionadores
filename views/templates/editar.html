@@ -218,7 +218,12 @@
           </div>
           <div class="mb-3">
             <label for="depParentesco" class="form-label">Parentesco</label>
-            <input type="text" class="form-control" id="depParentesco" name="parentesco" required>
+            <select class="form-select" id="depParentesco" name="parentesco" required>
+              <option value="" selected disabled>Selecione...</option>
+              {% for grau in graus_parentesco %}
+              <option value="{{ grau.Descricao }}">{{ grau.Descricao }}</option>
+              {% endfor %}
+            </select>
           </div>
         </form>
       </div>
@@ -302,15 +307,18 @@
       if (modo === 'adicionar') {
         modal.find('.modal-title').text('Adicionar Dependente');
         $('#formDependente')[0].reset();
+        $('#depNome').prop('readonly', false); // Permite edição do nome
         $('#depCod').val('');
+        $('#depParentesco').val(''); // Garante que o select comece vazio
       } else {
         modal.find('.modal-title').text('Editar Dependente');
         const depCod = button.data('dep-cod');
         const nome = button.data('nome');
-        const parentesco = button.data('parentesco');
+        
+        $('#depNome').prop('readonly', true); // Bloqueia a edição do nome
+        $('#depParentesco').val(''); // Limpa o campo para forçar seleção
         $('#depCod').val(depCod);
         $('#depNome').val(nome);
-        $('#depParentesco').val(parentesco);
       }
     });
 
@@ -438,7 +446,7 @@
               // --- MODO EDIÇÃO: Atualiza a linha existente ---
               const linha = $(`#dep-${depCod}`);
               linha.find('td[data-label="nome"]').text(dep.DepNom);
-              linha.find('td[data-label="parentesco"]').text(dep.DepGrauParente);
+              linha.find('td[data-label="parentesco"]').text(dep.DepGrauParente.trim());
               
               // Atualiza os atributos data-* no botão de editar para a próxima vez que o modal for aberto
               const btnEditar = linha.find('.btn-editar-dep');
