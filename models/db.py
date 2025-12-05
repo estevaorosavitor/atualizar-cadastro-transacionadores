@@ -249,6 +249,19 @@ def get_datas_ultima_atualizacao():
     return {row.TraCod: row.UltimaAtualizacao for row in rows}
 
 
+def get_graus_parentesco():
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute('''
+        SELECT 
+            Descricao 
+        FROM dev_interno.dbo.GrauParentesco
+        ORDER BY Descricao
+    ''')
+    result = dict_from_cursor(cursor)
+    conn.close()
+    return result
+
 def get_dependentes_transacionador(tra_cod):
     conn = get_connection()
     cursor = conn.cursor()
@@ -257,7 +270,7 @@ def get_dependentes_transacionador(tra_cod):
             TraCod,
             DepCod,
             UPPER(TRIM(DepNom)) AS DepNom,
-            UPPER(TRIM(DepGrauParente)) AS DepGrauParente
+            TRIM(DepGrauParente) AS DepGrauParente
         FROM XTRADEPENDENTESLEVEL1
         WHERE TraCod = ?
     ''', (tra_cod,))
@@ -280,7 +293,7 @@ def inserir_dependente(tra_cod, dep_nom, dep_grau_parente):
         # Insere o novo dependente
         cursor.execute('''
             INSERT INTO XTRADEPENDENTESLEVEL1 (TraCod, DepCod, DepNom, DepGrauParente)
-            VALUES (?, ?, UPPER(?), UPPER(?))
+            VALUES (?, ?, UPPER(?), ?)
         ''', (tra_cod, novo_dep_cod, dep_nom, dep_grau_parente))
         
         conn.commit()
@@ -300,13 +313,13 @@ def excluir_dependente(tra_cod, dep_cod):
     conn.close()
 
 
-def atualizar_dependente(tra_cod, dep_cod, dep_nom, dep_grau_parente):
+def atualizar_dependente(tra_cod, dep_cod, dep_grau_parente):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute('''
         UPDATE XTRADEPENDENTESLEVEL1
-        SET DepNom = UPPER(TRIM(?)), DepGrauParente = UPPER(TRIM(?))
+        SET DepGrauParente = TRIM(?)
         WHERE TraCod = ? AND DepCod = ?
-    ''', (dep_nom, dep_grau_parente, tra_cod, dep_cod))
+    ''', (dep_grau_parente, tra_cod, dep_cod))
     conn.commit()
     conn.close()
