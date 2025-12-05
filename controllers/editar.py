@@ -39,6 +39,7 @@ def editar(tra_id):
 
     # Se for GET, exibe o formulário
     dependentes = db.get_dependentes_transacionador(tra_id)
+    graus_parentesco = db.get_graus_parentesco()
 
     # Se for POST, atualiza e redireciona
     if request.method == "POST":
@@ -293,7 +294,12 @@ def editar(tra_id):
                 flash(f"DEBUG: {e}", "danger")
 
     return render_template(
-        "editar.html", transacionadores=transacionadores, dependentes=dependentes, foto_base64=foto_base64, foto_prefixo=foto_prefixo
+        "editar.html", 
+        transacionadores=transacionadores, 
+        dependentes=dependentes, 
+        graus_parentesco=graus_parentesco,
+        foto_base64=foto_base64, 
+        foto_prefixo=foto_prefixo
     )
     
 
@@ -343,7 +349,8 @@ def editar_dependente(tra_id, dep_cod):
         if not nome or not parentesco:
             return jsonify({"sucesso": False, "mensagem": "Nome e parentesco são obrigatórios."}), 400
 
-        db.atualizar_dependente(tra_id, dep_cod, nome, parentesco)
+        db.atualizar_dependente(tra_id, dep_cod, parentesco)
+        # O nome não é mais editável, então retornamos o nome que já estava no formulário
         return jsonify({"sucesso": True, "mensagem": "Dependente atualizado com sucesso!", "dependente": {"DepCod": dep_cod, "DepNom": nome, "DepGrauParente": parentesco}})
     except Exception as e:
         return jsonify({"sucesso": False, "mensagem": f"Erro ao atualizar dependente: {e}"}), 500
