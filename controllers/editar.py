@@ -114,7 +114,7 @@ def editar(tra_id):
 
         if not celular and not fixo:
             flash("Informe pelo menos um telefone (fixo ou celular).", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
 
         # Normalização
         def normalizar_telefone(fone):
@@ -139,11 +139,11 @@ def editar(tra_id):
 
         if celular and celular_normalizado is None:
             flash("Telefone celular inválido. Informe DDD + número.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
 
         if fixo and fixo_normalizado is None:
             flash("Telefone fixo inválido. Informe DDD + número.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
 
         novo_TraFone = ""
         novo_TraCelular = ""
@@ -168,23 +168,23 @@ def editar(tra_id):
         # Valida tamanho
         if len(email) > 60:
             flash("O e-mail deve ter no máximo 60 caracteres.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
 
         # Bloqueia domínio cooperja
         if email.endswith("@cooperja") or email.endswith("@cooperja.com") or "@cooperja." in email:
             flash("Emails @cooperja não são permitidos.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
 
         # Validação simples de formato
         email_regex = r"^[^@]+@[^@]+\.[^@]+$"
         if not re.match(email_regex, email):
             flash("E-mail inválido.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
         
         # Validação de caracteres especiais
         if re.search(r'[<>\s\'"]', email):
             flash("Caractere inválido no e-mail.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
 
 
         # Endereço
@@ -192,7 +192,7 @@ def editar(tra_id):
         # Validação do CEP
         if not cep or len(cep) != 8:
             flash("CEP inválido. Informe um CEP com 8 dígitos.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
         
         estado_cod = request.form.get("inputEstadoCod")
         municipio_cod = request.form.get("inputMunicipioCod")
@@ -200,33 +200,33 @@ def editar(tra_id):
         valida = db.get_cep(cep)
         if not valida or str(valida.uf) != str(estado_cod) or str(valida.municipioCodigo) != str(municipio_cod):
             flash("Dados de CEP inconsistentes.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
 
         
         bairro = request.form.get("inputBairro", "").strip()
         if not bairro or len(bairro) > 40:
             flash("Preencha bairro com no máximo 40 caracteres.")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
         
         rua = request.form.get("inputRua", "").strip()
         if not rua or len(rua) > 50:
             flash("Preencha rua com no máximo 50 caracteres")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
         
         numero = request.form.get("inputNumero", "").strip()
         if not numero or len(numero) > 6:
             flash("Preencha número com no máximo 6 caracteres.")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
         
         complemento = request.form.get("inputComplemento", "").strip()
         if len(complemento) > 15:
             flash("Complemento não pode ultrapassar 15 caracteres.")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
         
         proibidos = r'[<>"]'
         if re.search(proibidos, bairro + rua + numero + (complemento or "")):
             flash("Caractere inválido no endereço.", "danger")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes)
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
 
         # Pegar valores antigos
         original_fone = transacionadores["TraFone"]
