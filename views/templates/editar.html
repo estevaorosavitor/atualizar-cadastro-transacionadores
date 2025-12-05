@@ -9,23 +9,29 @@
 
   <form id="formTransacionador" method="POST" autocomplete="off"
     action="{{ url_for('editar_bp.editar', tra_id=transacionadores.TraCod) }}">
-    <input type="hidden" id="hiddenFoto" name="hiddenFoto" value="{{ form_data.foto_base64_completo if form_data else (foto_prefixo ~ foto_base64 if foto_base64 else '') }}">
+    <input type="hidden" id="hiddenFoto" name="hiddenFoto"
+      value="{{ form_data.foto_base64_completo if form_data else (foto_prefixo ~ foto_base64 if foto_base64 else '') }}">
 
     <!-- Foto e Dados do Transacionador -->
     <div class="row align-items-center mb-3">
       <!-- Coluna da Foto -->
-      <div class="col-md-3 text-center">
-        <div class="mb-2">
-          {% set foto_a_exibir = form_data.foto_base64_completo if form_data and form_data.foto_base64_completo else (foto_prefixo ~ foto_base64 if foto_base64 else None) %}
-          {% if foto_a_exibir %}
+      <div class="col-md-3 d-flex justify-content-center">
+        <div class="photo-upload-container position-relative">
+          {% set foto_a_exibir = form_data.foto_base64_completo if form_data and form_data.foto_base64_completo else
+          (foto_prefixo ~ foto_base64 if foto_base64 else url_for('static', filename='img/user-solid-full.svg')) %}
           <img id="previewFoto" src="{{ foto_a_exibir }}" alt="Foto do Transacionador"
-            class="img-thumbnail" style="width: 150px; height: 150px; object-fit: contain;">
-          {% else %}
-          <img id="previewFoto" src="{{ url_for('static', filename='img/user-solid-full.svg') }}" alt="Foto Padrão"
-            class="img-thumbnail" style="width: 150px; height: 150px; object-fit: contain;">
-          {% endif %}
-        </div>        
-        <input class="form-control form-control-sm" type="file" id="inputFoto" accept="image/*">
+            class="img-thumbnail rounded-circle">
+
+          <input type="file" id="inputFoto" accept="image/*" class="d-none">
+
+          <div class="photo-overlay rounded-circle">
+            <div class="photo-overlay-buttons">
+              <button type="button" id="btnAlterarFoto" class="btn btn-sm btn-light" title="Alterar foto">
+                <i class="fas fa-camera"></i>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Coluna dos Dados -->
@@ -169,10 +175,9 @@
           {% for dep in dependentes %}
           <tr id="dep-{{ dep.DepCod }}">
             <td data-label="nome">
-              <a href="#" class="text-decoration-none link-primary fw-semibold btn-editar-dep" 
-                 data-bs-toggle="modal" data-bs-target="#modalDependente" 
-                 data-dep-cod="{{ dep.DepCod }}" data-nome="{{ dep.DepNom }}"
-                 data-parentesco="{{ dep.DepGrauParente }}">
+              <a href="#" class="text-decoration-none link-primary fw-semibold btn-editar-dep" data-bs-toggle="modal"
+                data-bs-target="#modalDependente" data-dep-cod="{{ dep.DepCod }}" data-nome="{{ dep.DepNom }}"
+                data-parentesco="{{ dep.DepGrauParente }}">
                 {{ dep.DepNom }}
               </a>
             </td>
@@ -224,7 +229,8 @@
         </form>
       </div>
       <div class="modal-footer justify-content-between">
-        <button type="button" class="btn btn-danger" id="btnExcluirDependenteModal" style="display: none;">Excluir</button>
+        <button type="button" class="btn btn-danger" id="btnExcluirDependenteModal"
+          style="display: none;">Excluir</button>
         <div>
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
           <button type="button" class="btn btn-primary" id="btnSalvarDependente">Salvar</button>
@@ -294,6 +300,11 @@
       $("#hiddenFoto").val(resizedBase64);
     });
 
+    // Botão para acionar o input de arquivo
+    $("#btnAlterarFoto").on("click", function () {
+      $("#inputFoto").click();
+    });
+
 
     const modalDependente = new bootstrap.Modal(document.getElementById('modalDependente'));
     const traCod = $("#traCod").val();
@@ -315,7 +326,7 @@
         modal.find('.modal-title').text('Editar Dependente');
         const depCod = button.data('dep-cod');
         const nome = button.data('nome');
-        
+
         $('#depNome').prop('readonly', true); // Bloqueia a edição do nome
         $('#depParentesco').val(''); // Limpa o campo para forçar seleção
         $('#depCod').val(depCod);
