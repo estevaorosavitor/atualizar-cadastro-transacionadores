@@ -447,13 +447,10 @@
             if (depCod) {
               // --- MODO EDIÇÃO: Atualiza a linha existente ---
               const linha = $(`#dep-${depCod}`);
-              linha.find('td[data-label="nome"]').text(dep.DepNom);
-              linha.find('td[data-label="parentesco"]').text(dep.DepGrauParente.trim());
-              
-              // Atualiza os atributos data-* no botão de editar para a próxima vez que o modal for aberto
               const btnEditar = linha.find('.btn-editar-dep');
               btnEditar.data('nome', dep.DepNom);
               btnEditar.data('parentesco', dep.DepGrauParente);
+              linha.find('td[data-label="parentesco"]').text(dep.DepGrauParente.trim());
 
             } else {
               // --- MODO ADIÇÃO: Cria uma nova linha ---
