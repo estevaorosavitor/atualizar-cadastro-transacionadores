@@ -69,7 +69,7 @@
 
     <!-- e-mail -->
     <div class="mb-3">
-      <label class="form-label">E-mail</label>
+      <label class="form-label">E-mail <span class="text-danger">*</span></label>
       <input id="inputEmail" type="email" class="form-control" name="inputEmail" maxlength="60" required
         value="{{ form_data.inputEmail if form_data else '' }}">
       <div class="d-flex form-text">
@@ -82,7 +82,7 @@
     <div class="row">
       <!-- CEP -->
       <div class="col-md-4 mb-3">
-        <label class="form-label">CEP</label>
+        <label class="form-label">CEP <span class="text-danger">*</span></label>
         <input id="inputCep" type="text" class="form-control" name="inputCep" required
           value="{{ form_data.inputCep if form_data else '' }}">
         <div class="d-flex form-text">
@@ -110,7 +110,7 @@
     </div>
     <!-- Bairro -->
     <div class="mb-3">
-      <label class="form-label">Bairro</label>
+      <label class="form-label">Bairro <span class="text-danger">*</span></label>
       <input id="inputBairro" type="text" class="form-control" name="inputBairro" maxlength="40" required
         value="{{ form_data.inputBairro if form_data else '' }}">
       <div class="d-flex form-text">
@@ -123,7 +123,7 @@
     <div class="row">
       <!-- Rua -->
       <div class="col-md-8 mb-3">
-        <label class="form-label">Logradouro</label>
+        <label class="form-label">Logradouro <span class="text-danger">*</span></label>
         <input id="inputRua" type="text" class="form-control" name="inputRua" maxlength="50" required
           value="{{ form_data.inputRua if form_data else '' }}">
         <div class="d-flex form-text">
@@ -132,10 +132,10 @@
         </div>
       </div>
       <!-- Número -->
-      <div class="col-md-4 mb-3 d-flex align-items-end">
+      <div class="col-md-4 mb-3 d-flex align-items-center">
         <div class="flex-grow-1">
-          <label for="inputNumero" class="form-label">Número</label>
-          <input id="inputNumero" type="text" class="form-control" name="inputNumero" maxlength="6" required
+          <label for="inputNumero" class="form-label">Número <span id="numeroRequired" class="text-danger">*</span></label>
+          <input id="inputNumero" type="text" class="form-control" name="inputNumero" maxlength="6"
             value="{{ form_data.inputNumero if form_data else '' }}"
             oninput="this.value = this.value.replace(/\D/g, '')"
             {% if form_data and form_data.checkSemNumero %}disabled{% endif %}>
@@ -144,7 +144,7 @@
             <div id="numeroHelp">{{ transacionadores.TraNumEnd or '' }}</div>
           </div>
         </div>
-        <div class="form-check ms-3 mb-3">
+        <div class="form-check ms-3">
           <input class="form-check-input" type="checkbox" id="checkSemNumero" name="checkSemNumero"
             {% if form_data and form_data.checkSemNumero %}checked{% endif %}>
           <label class="form-check-label" for="checkSemNumero">
@@ -225,11 +225,11 @@
           <input type="hidden" id="depCod" name="depCod">
           <input type="hidden" id="traCod" name="traCod" value="{{ transacionadores.TraCod }}">
           <div class="mb-3">
-            <label for="depNome" class="form-label">Nome</label>
+            <label for="depNome" class="form-label">Nome <span class="text-danger">*</span></label>
             <input type="text" class="form-control" id="depNome" name="nome" required>
           </div>
           <div class="mb-3">
-            <label for="depParentesco" class="form-label">Parentesco</label>
+            <label for="depParentesco" class="form-label">Parentesco <span class="text-danger">*</span></label>
             <select class="form-select" id="depParentesco" name="parentesco" required>
               <option value="" selected disabled>Selecione...</option>
               {% for grau in graus_parentesco %}
@@ -260,9 +260,11 @@
 
     function toggleNumeroInput() {
       if (checkSemNumero.is(':checked')) {
-        inputNumero.prop('disabled', true).val('');
+        inputNumero.prop('disabled', true).prop('required', false).val(''); // Desabilita e remove a obrigatoriedade
+        $('#numeroRequired').hide(); // Esconde o asterisco
       } else {
-        inputNumero.prop('disabled', false);
+        inputNumero.prop('disabled', false).prop('required', true); // Habilita e torna obrigatório
+        $('#numeroRequired').show(); // Mostra o asterisco
       }
     }
 
@@ -314,17 +316,22 @@
 
     // Substitui seu evento atual
     $("#inputFoto").on("change", async function (event) {
-      const file = event.target.files[0];
-      if (!file) return;
+      try {
+        const file = event.target.files[0];
+        if (!file) return;
 
-      // Redimensiona
-      const resizedBase64 = await resizeImage(file, 512); // Passa o maxSide para a função
+        // Redimensiona
+        const resizedBase64 = await resizeImage(file, 512); // Passa o maxSide para a função
 
-      // Atualiza preview
-      $("#previewFoto").attr("src", resizedBase64);
+        // Atualiza preview
+        $("#previewFoto").attr("src", resizedBase64);
 
-      // Atualiza campo oculto
-      $("#hiddenFoto").val(resizedBase64);
+        // Atualiza campo oculto
+        $("#hiddenFoto").val(resizedBase64);
+      } catch (error) {
+        console.error("Erro ao processar imagem:", error);
+        alert("O arquivo selecionado não é uma imagem válida. Por favor, selecione um arquivo de imagem (JPG, PNG, etc).");
+      }
     });
 
     // Botão para acionar o input de arquivo

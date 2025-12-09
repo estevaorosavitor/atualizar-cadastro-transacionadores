@@ -72,10 +72,14 @@ def editar(tra_id):
 
         # CASO 1: Usuário enviou uma nova foto (redimensionada como JPEG pelo JS)
         if hidden_foto and hidden_foto.startswith('data:image/jpeg'):
-            base64_data = hidden_foto.split(',')[1]
-            imagem_original = base64.b64decode(base64_data)
-            foto_binaria = converter_para_bmp(imagem_original)
-        
+            try:
+                base64_data = hidden_foto.split(',')[1]
+                imagem_original = base64.b64decode(base64_data)
+                foto_binaria = converter_para_bmp(imagem_original)
+            except (base64.binascii.Error, Image.UnidentifiedImageError):
+                # Se a decodificação base64 falhar ou se o arquivo não for uma imagem, ignora a alteração.
+                foto_binaria = transacionadores.get("TraFoto")
+
         # CASO 2: Usuário não mexeu na foto, o hiddenFoto contém o BMP original do banco
         elif hidden_foto and hidden_foto.startswith('data:image/bmp'):
             base64_data = hidden_foto.split(',')[1]
