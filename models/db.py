@@ -193,7 +193,7 @@ def inserir_dados_endereco(tra_cod, usuario, cep, estado, municipio, bairro, rua
         INSERT INTO dev_interno.dbo.atzCadastroTransacionadores 
             (Usuario, TraCod, Cep, EstadoCod, MunicipioCod, Bairro, Rua, Numero, Complemento)
         VALUES
-            (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (?, ?, ?, ?, ?, UPPER(?), UPPER(?), UPPER(?), UPPER(?))
     ''', (usuario, tra_cod, cep, estado, municipio, bairro, rua, numero, complemento))
     conn.commit()
     conn.close()
