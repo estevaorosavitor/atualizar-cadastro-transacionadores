@@ -106,11 +106,13 @@ def editar(tra_id):
             "inputMunicipioCod": request.form.get("inputMunicipioCod", ""),
             "inputBairro": request.form.get("inputBairro", "").strip(),
             "inputRua": request.form.get("inputRua", "").strip(),
-            "inputNumero": request.form.get("inputNumero", "").strip(),
-            "inputComplemento": request.form.get("inputComplemento", "").strip()
+            "inputNumero": request.form.get("inputNumero", "").strip(), # Mantém o valor para repopular
+            "inputComplemento": request.form.get("inputComplemento", "").strip(),
+            "checkSemNumero": request.form.get("checkSemNumero") == 'on' # Salva o estado do checkbox
         }
 
         form_data["foto_base64_completo"] = hidden_foto
+
 
         if not celular and not fixo:
             flash("Informe pelo menos um telefone (fixo ou celular).", "danger")
@@ -213,11 +215,17 @@ def editar(tra_id):
             flash("Preencha rua com no máximo 50 caracteres")
             return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
         
-        numero = request.form.get("inputNumero", "").strip()
-        if not numero or len(numero) > 6:
-            flash("Preencha número com no máximo 6 caracteres.")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
-        
+        # Lógica para o campo Número (com checkbox "S/N")
+        sem_numero_checked = request.form.get("checkSemNumero") == 'on'
+        if sem_numero_checked:
+            numero = "S/N"
+        else:
+            numero = request.form.get("inputNumero", "").strip()
+            if not numero or len(numero) > 6:
+                flash("Preencha o campo Número com até 6 dígitos ou marque 'Sem número'.", "danger")
+                return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
+
+
         complemento = request.form.get("inputComplemento", "").strip()
         if len(complemento) > 15:
             flash("Complemento não pode ultrapassar 15 caracteres.")
