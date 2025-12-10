@@ -135,7 +135,7 @@
       <div class="col-md-4 mb-3 d-flex align-items-center">
         <div class="flex-grow-1">
           <label for="inputNumero" class="form-label">Número <span id="numeroRequired" class="text-danger">*</span></label>
-          <input id="inputNumero" type="text" class="form-control" name="inputNumero" maxlength="6"
+          <input id="inputNumero" type="tel" class="form-control" name="inputNumero" maxlength="6"
             value="{{ form_data.inputNumero if form_data else '' }}"
             oninput="this.value = this.value.replace(/\D/g, '')"
             {% if form_data and form_data.checkSemNumero %}disabled{% endif %}>
