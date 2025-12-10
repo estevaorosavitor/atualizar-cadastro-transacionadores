@@ -57,12 +57,12 @@ def get_transacionadores_por_consultor(cod_consultor, perfil_id=None):
             cursor.execute('''
                 SELECT 
                     TraCod,
-                    TraNom,
-                    TraCpf
+                    TraNom
                 FROM TRANSACIONADORES AS T
                 INNER JOIN Cooperja_API.dbo.CarteiraConsultores AS C ON C.ClienteCod = TraCod
                 WHERE 
                     TraSit = 1 -- ativo
+                    AND TraNatJuridica = 1 -- pessoa física
                     AND C.Ano = YEAR(GETDATE()) --carteira do ano atual  
                 ORDER BY TraNom ASC
             ''')
@@ -70,13 +70,13 @@ def get_transacionadores_por_consultor(cod_consultor, perfil_id=None):
         cursor.execute('''
             SELECT 
                 TraCod,
-                TraNom,
-                TraCpf
+                TraNom
             FROM TRANSACIONADORES AS T
             INNER JOIN Cooperja_API.dbo.CarteiraConsultores AS C ON C.ClienteCod = TraCod
             WHERE 
                 C.ConsultorCod = ?
                 AND TraSit = 1 -- ativo
+                AND TraNatJuridica = 1 -- pessoa física
                 AND C.Ano = YEAR(GETDATE()) --carteira do ano atual
             ORDER BY TraNom ASC
         ''', cod_consultor) 
