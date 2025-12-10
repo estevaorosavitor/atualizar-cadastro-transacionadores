@@ -1,6 +1,6 @@
 /* Aplica o fundo apenas em páginas com esta classe no body */
 .login-background {
-  background-image: url("../img/background.jpg");
+  background-image: url("../img/background.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
