@@ -22,16 +22,20 @@ Foi desenvolvido para uso interno e segue boas práticas de organização, versi
 
 ## 1. Clonar o repositório
 ```bash
-git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores.git
-cd atualizar_cadastro_transacionadores
+git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores.git .
 ```
 
 ---
 
 ## 2. Criar e ativar ambiente virtual
 ```bash
-python -m venv .venv
-source .venv/scripts/activate   # Windows
+python -m venv .venv # ou python3
+
+# Para Windows (CMD/PowerShell)
+.venv\Scripts\activate
+
+# Para Linux/macOS ou Git Bash no Windows
+source .venv/bin/activate
 ```
 
 ---
