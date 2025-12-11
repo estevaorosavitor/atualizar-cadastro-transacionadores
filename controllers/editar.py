@@ -43,6 +43,27 @@ def editar(tra_id):
 
     # Se for POST, atualiza e redireciona
     if request.method == "POST":
+        # Coleta todos os dados do formulário para repopular em caso de erro
+        form_data = {
+            "inputCelular": request.form.get("inputCelular", ""),
+            "inputTelefoneFixo": request.form.get("inputTelefoneFixo", ""),
+            "inputEmail": request.form.get("inputEmail", "").strip(),
+            "inputCep": request.form.get("inputCep", ""),
+            "inputEstado": request.form.get("inputEstado", ""),
+            "inputCidade": request.form.get("inputCidade", ""),
+            "inputEstadoCod": request.form.get("inputEstadoCod", ""),
+            "inputMunicipioCod": request.form.get("inputMunicipioCod", ""),
+            "inputBairro": request.form.get("inputBairro", "").strip(),
+            "inputRua": request.form.get("inputRua", "").strip(),
+            "inputNumero": request.form.get("inputNumero", "").strip(),
+            "inputComplemento": request.form.get("inputComplemento", "").strip(),
+            "checkSemNumero": request.form.get("checkSemNumero") == 'on',
+            "foto_base64_completo": request.form.get("hiddenFoto")
+        }
+
+        if not form_data["foto_base64_completo"]:
+            flash("É obrigatório enviar uma nova foto para o cadastro.", "danger")
+            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco, foto_base64=foto_base64, foto_prefixo=foto_prefixo)
 
         hidden_foto = request.form.get("hiddenFoto")
         foto_binaria = None
@@ -70,25 +91,15 @@ def editar(tra_id):
             img.save(buffer, format="BMP")
             return buffer.getvalue()
 
-        # CASO 1: Usuário enviou uma nova foto (redimensionada como JPEG pelo JS)
+        # Usuário enviou uma nova foto (redimensionada como JPEG pelo JS)
         if hidden_foto and hidden_foto.startswith('data:image/jpeg'):
             try:
                 base64_data = hidden_foto.split(',')[1]
                 imagem_original = base64.b64decode(base64_data)
                 foto_binaria = converter_para_bmp(imagem_original)
             except (base64.binascii.Error, Image.UnidentifiedImageError):
-                # Se a decodificação base64 falhar ou se o arquivo não for uma imagem, ignora a alteração.
-                foto_binaria = transacionadores.get("TraFoto")
-
-        # CASO 2: Usuário não mexeu na foto, o hiddenFoto contém o BMP original do banco
-        elif hidden_foto and hidden_foto.startswith('data:image/bmp'):
-            base64_data = hidden_foto.split(',')[1]
-            foto_binaria = base64.b64decode(base64_data)
-
-        # CASO 3: Fallback - se algo der errado ou não houver foto, mantém a do banco
-        else:
-            foto_binaria = transacionadores.get("TraFoto")
-
+                flash("O arquivo de imagem enviado é inválido.", "danger")
+                return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco, foto_base64=foto_base64, foto_prefixo=foto_prefixo)
 
         # Telefone
         raw_celular = request.form.get("inputCelular", "")
@@ -97,26 +108,6 @@ def editar(tra_id):
         # Remove tudo que não é número
         celular = apenas_numeros(raw_celular)
         fixo = apenas_numeros(raw_fixo)
-
-        # Coleta todos os dados do formulário para repopular em caso de erro
-        form_data = {
-            "inputCelular": raw_celular,
-            "inputTelefoneFixo": raw_fixo,
-            "inputEmail": request.form.get("inputEmail", "").strip(),
-            "inputCep": request.form.get("inputCep", ""),
-            "inputEstado": request.form.get("inputEstado", ""),
-            "inputCidade": request.form.get("inputCidade", ""),
-            "inputEstadoCod": request.form.get("inputEstadoCod", ""),
-            "inputMunicipioCod": request.form.get("inputMunicipioCod", ""),
-            "inputBairro": request.form.get("inputBairro", "").strip(),
-            "inputRua": request.form.get("inputRua", "").strip(),
-            "inputNumero": request.form.get("inputNumero", "").strip(), # Mantém o valor para repopular
-            "inputComplemento": request.form.get("inputComplemento", "").strip(),
-            "checkSemNumero": request.form.get("checkSemNumero") == 'on' # Salva o estado do checkbox
-        }
-
-        form_data["foto_base64_completo"] = hidden_foto
-
 
         if not celular and not fixo:
             flash("Informe pelo menos um telefone (fixo ou celular).", "danger")
