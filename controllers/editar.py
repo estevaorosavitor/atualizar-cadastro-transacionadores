@@ -62,7 +62,7 @@ def editar(tra_id):
         }
 
         if not form_data["foto_base64_completo"]:
-            flash("É obrigatório enviar uma nova foto para o cadastro.", "danger")
+            flash("É obrigatório enviar uma nova foto para o cadastro.", "warning")
             return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco, foto_base64=foto_base64, foto_prefixo=foto_prefixo)
 
         hidden_foto = request.form.get("hiddenFoto")
