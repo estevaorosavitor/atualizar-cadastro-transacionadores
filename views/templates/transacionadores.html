@@ -2,11 +2,11 @@
 {% block conteudo %}
 
 <div class="container mt-4">
-  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-    <h3>Carteira de {{ nome }}</h3>
-    <div>
-      <a href="{{ url_for('transacionadores_bp.transacionadores') }}" class="btn btn-outline-primary">Home</a>
-      <a href="{{ url_for('login_bp.logout') }}" class="btn btn-outline-danger">Sair</a>
+  <div class="d-flex flex-column flex-md-row justify-content-md-between align-items-center gap-3 text-center text-md-start">
+    <h3 class="mb-0">Carteira de<br class="d-md-none"> {{ nome }}</h3>
+    <div class="btn-group" role="group">
+      <a href="{{ url_for('transacionadores_bp.transacionadores') }}" class="btn btn-outline-primary"><i class="fas fa-home me-1"></i></a>
+      <a href="{{ url_for('login_bp.logout') }}" class="btn btn-outline-danger"><i class="fas fa-sign-out-alt me-1"></i>Sair</a>
     </div>
   </div>
   <hr>
@@ -33,8 +33,10 @@
       <div class="col-lg-8 col-md-7">
         <div class="d-flex">
           <input type="search" name="buscar" id="buscar" value="{{ request.args.get('buscar', '') }}"
-            class="form-control me-2" placeholder="Filtrar por nome ou código..." autocomplete="off">
-          <button class="btn btn-outline-primary" type="submit">Pesquisar</button>
+            class="form-control me-2" placeholder="Filtrar por nome ou código..." autocomplete="off" aria-label="Filtrar por nome ou código">
+          <button class="btn btn-outline-primary text-nowrap" type="submit" aria-label="Pesquisar">
+            <i class="fas fa-search me-1"></i>Pesquisar
+          </button>
         </div>
       </div>
     </div>
