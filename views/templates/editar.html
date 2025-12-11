@@ -9,8 +9,7 @@
 
   <form id="formTransacionador" method="POST" autocomplete="off"
     action="{{ url_for('editar_bp.editar', tra_id=transacionadores.TraCod) }}">
-    <input type="hidden" id="hiddenFoto" name="hiddenFoto"
-      value="{{ form_data.foto_base64_completo if form_data else (foto_prefixo ~ foto_base64 if foto_base64 else '') }}">
+    <input type="hidden" id="hiddenFoto" name="hiddenFoto" value="">
 
     <!-- Foto e Dados do Transacionador -->
     <div class="row align-items-center mb-3">
