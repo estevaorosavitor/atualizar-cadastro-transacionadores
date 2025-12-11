@@ -43,6 +43,11 @@ def editar(tra_id):
 
     # Se for POST, atualiza e redireciona
     if request.method == "POST":
+        # --- INÍCIO: Bloco de depuração para o tamanho da requisição ---
+        tamanho_requisicao = request.content_length
+        print(f"DEBUG: Tamanho da requisição para /editar/{tra_id}: {tamanho_requisicao} bytes")
+        # --- FIM: Bloco de depuração ---
+
         # Coleta todos os dados do formulário para repopular em caso de erro
         form_data = {
             "inputCelular": request.form.get("inputCelular", ""),
