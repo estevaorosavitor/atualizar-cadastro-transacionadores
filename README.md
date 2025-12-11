@@ -153,11 +153,26 @@ docker build -t atualizar-transacionadores .
 ## 3. Iniciar o container em produção
 *se o container estiver em execução, parar e depois executar:*
 ```bash
-docker stop atualiza_cadastro_transacionadores
+docker stop atualizar-transacionadores
 ```
 *se o container **não** estiver em execução:*
 ```bash
 docker run -p 5000:5000 --env-file .env.prod atualizar-transacionadores
+```
+
+### Atalhos para poder atualizar o servidor:
+
+```bash
+# Os seguintes atalhos já fazem o caminho do git pull
+
+# Atualiza para produção com o --no-cache
+no_cache_prod
+# Atualiza para produção normal
+att_prod
+# Atualiza para dev com o --no-cache
+no_cache_dev
+# Atualiza para dev normal
+att_dev
 ```
 
 A aplicação será iniciada em:  
