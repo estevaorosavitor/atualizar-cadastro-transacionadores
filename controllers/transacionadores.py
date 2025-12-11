@@ -34,8 +34,8 @@ def transacionadores():
     filtro_status = request.args.get("selectStatus", "pendentes")
 
     # Determinar lista de atualizados
-    if perfil_id == 22:
-        atualizados = db.get_todos_transacionadores_atualizados_web()
+    if perfil_id in (9, 22): # Gerente ou Master
+        atualizados = {t['TraCod'] for t in transacionadores if t.get('UltimaAtualizacao')}
     else:
         atualizados = db.get_transacionadores_atualizados_web_por_consultor(consultor_id)
 
