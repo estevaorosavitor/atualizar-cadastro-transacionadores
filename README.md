@@ -136,7 +136,8 @@ rm -rf atualizar_cadastro_transacionadores_env
 
 ### Primeira vez ou novas dependências:
 ```bash
-docker build --no-cache -t atualiza_cadastro_transacionadores:1.0 .
+# Foi adicionado um name no docker para padronizamento na parte de atualização
+docker build --no-cache -t atualizar-transacionadores .
 ```
 
 ### Apenas alterações no código:
@@ -144,7 +145,7 @@ docker build --no-cache -t atualiza_cadastro_transacionadores:1.0 .
 git pull
 ```
 ```bash
-docker build -t atualiza_cadastro_transacionadores:1.0 .
+docker build -t atualizar-transacionadores .
 ```
 
 ---
@@ -156,7 +157,7 @@ docker stop atualiza_cadastro_transacionadores
 ```
 *se o container **não** estiver em execução:*
 ```bash
-docker run -p 5000:5000 --env-file .env.prod atualiza_cadastro_transacionadores:1.0
+docker run -p 5000:5000 --env-file .env.prod atualizar-transacionadores
 ```
 
 A aplicação será iniciada em:  
