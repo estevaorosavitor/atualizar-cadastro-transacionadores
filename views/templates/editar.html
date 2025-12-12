@@ -445,17 +445,6 @@
 
     // Validação do formulário no envio
     $("#formTransacionador").on("submit", function (e) {
-      // --- INÍCIO: Bloco de depuração para o tamanho da requisição (FRONTEND) ---
-      // 1. Log do tamanho da foto (separado)
-      const fotoBase64 = $("#hiddenFoto").val();
-      console.log(`DEBUG (Foto): Tamanho da string da foto (Base64): ${fotoBase64.length} caracteres.`);
-
-      // 2. Log do tamanho total da requisição (estimado)
-      const formDataSerialized = $(this).serialize();
-      const totalRequestSizeBytes = new TextEncoder().encode(formDataSerialized).length; // Calcula o tamanho real em bytes
-      console.log(`DEBUG (Total): Tamanho estimado do payload da requisição: ${totalRequestSizeBytes} bytes.`);
-      // --- FIM: Bloco de depuração ---
-
       let fixo = $("#inputTelefoneFixo").val();
       let cel = $("#inputCelular").val();
 
