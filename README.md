@@ -137,7 +137,7 @@ rm -rf atualizar_cadastro_transacionadores_env
 ### Primeira vez ou novas dependências:
 ```bash
 # Foi adicionado um name no docker para padronizamento na parte de atualização
-docker build --no-cache -t atualizar-transacionadores .
+docker build --no-cache -t atualiza_cadastro_transacionadores:1.0 .
 ```
 
 ### Apenas alterações no código:
@@ -145,7 +145,7 @@ docker build --no-cache -t atualizar-transacionadores .
 git pull
 ```
 ```bash
-docker build -t atualizar-transacionadores .
+docker build -t atualiza_cadastro_transacionadores:1.0 .
 ```
 
 ---
@@ -153,11 +153,11 @@ docker build -t atualizar-transacionadores .
 ## 3. Iniciar o container em produção
 *se o container estiver em execução, parar e depois executar:*
 ```bash
-docker stop atualizar-transacionadores
+docker stop atualiza_transacionadores && docker rm atualiza_transacionadores
 ```
 *se o container **não** estiver em execução:*
 ```bash
-docker run -p 5000:5000 --env-file .env.prod atualizar-transacionadores
+docker run --name atualiza_transacionadores -p 5000:5000 --env-file .env.prod atualiza_cadastro_transacionadores:1.0
 ```
 
 ### Atalhos para poder atualizar o servidor:
