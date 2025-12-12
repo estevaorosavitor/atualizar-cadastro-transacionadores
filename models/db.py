@@ -20,7 +20,7 @@ def get_usuario_acesso(usuario):
         INNER JOIN PerfilAcesso AS PP ON P.PerfilAcesso_Id = PP.Id
         WHERE U.UsuCod = ?
             AND U.UsuInativo = 'N' -- Apenas usuário ativo
-            AND PP.Id IN (9, 22, 23) -- 9 gerente, 22 master, 23 carteira
+            AND PP.Id IN (22, 23) -- 22 acesso master -- 23 acesso por careira
     ''', (usuario,))
     result = cursor.fetchone()
     conn.close()
@@ -35,21 +35,14 @@ def get_usuario(usuario, senha):
             T.TraNom AS ConsultorNome,
             U.UsuCod AS Usuario,
             PP.Nome AS PerfilNome,
-            PP.Id AS PerfilId, -- A seleção do usuário está aqui
-            U.UsuFilCod AS UsuFilCod,
-            CASE PP.Id
-                WHEN 22 THEN 1
-                WHEN 9 THEN 2
-                WHEN 23 THEN 3
-            END AS PerfilPrioridade
+            PP.Id AS PerfilId
         FROM CADUSUARIOS AS U
         INNER JOIN TRANSACIONADORES AS T ON T.TraCod = U.UsuTraCod
         INNER JOIN PerfilAcessoUsuarios AS P ON P.Usuario_Login = U.UsuCod
         INNER JOIN PerfilAcesso AS PP ON P.PerfilAcesso_Id = PP.Id
         WHERE UsuCod=? AND UsuSenha=?
             AND U.UsuInativo = 'N' -- Apenas usuário ativo
-            AND PP.Id IN (9, 22, 23) -- 9 gerente, 22 master, 23 carteira
-        ORDER BY PerfilPrioridade
+            AND PP.Id IN (22, 23) -- 22 acesso master -- 23 acesso por careira
         ''', (usuario, senha))
     result = cursor.fetchone()
     conn.close()
@@ -59,8 +52,8 @@ def get_transacionadores_por_consultor(cod_consultor, perfil_id=None):
     conn = get_connection()
     cursor = conn.cursor()
 
-    # Se o perfil for master (22) ou gerente (9), a lógica muda
-    if perfil_id in (9, 22):
+    # Se o perfil for master (tipo 22), traz todas as carteiras
+    if perfil_id == 22:
             cursor.execute('''
                 SELECT 
                     TraCod,
@@ -70,10 +63,9 @@ def get_transacionadores_por_consultor(cod_consultor, perfil_id=None):
                 WHERE 
                     TraSit = 1 -- ativo
                     AND TraNatJuridica = 1 -- pessoa física
-                    AND C.Ano = YEAR(GETDATE()) -- carteira do ano atual
-                    AND ( ? <> 9 OR C.ConsultorCod IN (SELECT DISTINCT UsuTraCod FROM CADUSUARIOS WHERE UsuFilCod = (SELECT UsuFilCod FROM CADUSUARIOS WHERE UsuTraCod = ?)) )
+                    AND C.Ano = YEAR(GETDATE()) --carteira do ano atual  
                 ORDER BY TraNom ASC
-            ''', (perfil_id, cod_consultor))
+            ''')
     else:
         cursor.execute('''
             SELECT 
@@ -94,39 +86,20 @@ def get_transacionadores_por_consultor(cod_consultor, perfil_id=None):
 
 
 def verifica_transacionadores_na_carteira(cod_consultor, tra_id, perfil_id=None):
-    # Perfil 22 (Master) tem acesso total
+    # Se o perfil for 22 libera tudo
     if perfil_id == 22:
         return True
     
     conn = get_connection()
     cursor = conn.cursor()
-
-    # Perfil 9 (Gerente): verifica se o transacionador pertence a algum consultor da sua filial
-    if perfil_id == 9:
-        query = '''
-            SELECT 1
-            FROM Cooperja_API.dbo.CarteiraConsultores
-            WHERE 
-                ClienteCod = ? 
-                AND Ano = YEAR(GETDATE())
-                AND ConsultorCod IN (
-                    SELECT UsuTraCod FROM CADUSUARIOS WHERE UsuFilCod = (
-                        SELECT UsuFilCod FROM CADUSUARIOS WHERE UsuTraCod = ?
-                    )
-                )
-        '''
-        params = (tra_id, cod_consultor)
-    # Perfil 23 (Consultor): verifica se o transacionador está na sua própria carteira
-    else:
-        query = '''
-            SELECT 1
-            FROM Cooperja_API.dbo.CarteiraConsultores
-            WHERE 
-                ConsultorCod = ? AND ClienteCod = ? AND Ano = YEAR(GETDATE())
-        '''
-        params = (cod_consultor, tra_id)
-
-    cursor.execute(query, params)
+    cursor.execute('''
+        SELECT 1
+        FROM Cooperja_API.dbo.CarteiraConsultores
+        WHERE 
+            ConsultorCod = ? 
+            AND ClienteCod = ? 
+            AND Ano = YEAR(GETDATE())
+    ''', (cod_consultor, tra_id))
     result = cursor.fetchone()
     conn.close()
     return result is not None
@@ -246,15 +219,11 @@ def get_transacionadores_atualizados_web_por_consultor(consultor_id):
         SELECT DISTINCT L.TraCod
         FROM LOGALTTRANSACIONADOR AS L
         INNER JOIN TRANSACIONADORES AS T ON T.TraCod = L.TraCod
-        INNER JOIN Cooperja_API.dbo.CarteiraConsultores AS C ON C.ClienteCod = L.TraCod
+        INNER JOIN Cooperja_API.dbo.CarteiraConsultores AS C ON C.ClienteCod = T.TraCod
         WHERE 
             L.LogTraTerminal = 'ATZCADTRA'
             AND C.ConsultorCod = ?
-            AND C.Ano = YEAR(GETDATE())
-    """ 
-    # A query original não filtrava por ano da carteira, o que poderia trazer dados incorretos.
-    # Adicionado C.Ano = YEAR(GETDATE()) para consistência.
-    # A lógica para gerente será tratada em `transacionadores.py`
+    """
 
     cursor.execute(query, (consultor_id,))
     rows = cursor.fetchall()
