@@ -162,19 +162,6 @@ def atualiza_cadastro(tra_cod, telefone, celular, email, usuario, foto):
     conn = get_connection()
     cursor = conn.cursor()
 
-    # --- INÍCIO: Bloco de teste sem foto ---
-    # O SQL original foi comentado para permitir o teste sem a atualização da foto.
-    # sql = '''
-    #     UPDATE TRANSACIONADORES
-    #     SET TraFone = ?,
-    #         TraCelular = ?,
-    #         TraEmail = ?,
-    #         TraDatAlteracao = GETDATE(),
-    #         TraUsuCod = ?,
-    #         TraWrkNom = 'ATZCADTRA',
-    #         TraFoto = CAST(? AS VARBINARY(MAX))
-    #     WHERE TraCod = ?
-    # '''
     sql = '''
         UPDATE TRANSACIONADORES
         SET TraFone = ?,
@@ -182,13 +169,11 @@ def atualiza_cadastro(tra_cod, telefone, celular, email, usuario, foto):
             TraEmail = ?,
             TraDatAlteracao = GETDATE(),
             TraUsuCod = ?,
-            TraWrkNom = 'ATZCADTRA'
+            TraWrkNom = 'ATZCADTRA',
+            TraFoto = CAST(? AS VARBINARY(MAX))
         WHERE TraCod = ?
     '''
-    # cursor.execute(sql, (telefone, celular, email, usuario, foto, tra_cod)) # Chamada original
-    cursor.execute(sql, (telefone, celular, email, usuario, tra_cod)) # Chamada para teste sem foto
-    # --- FIM: Bloco de teste sem foto ---
-    
+    cursor.execute(sql, (telefone, celular, email, usuario, foto, tra_cod))
     conn.commit()
     conn.close()
 
@@ -252,9 +237,6 @@ def get_transacionadores_atualizados_web_por_consultor(consultor_id):
             AND C.ConsultorCod = ?
             AND C.Ano = YEAR(GETDATE())
     """ 
-    # A query original não filtrava por ano da carteira, o que poderia trazer dados incorretos.
-    # Adicionado C.Ano = YEAR(GETDATE()) para consistência.
-    # A lógica para gerente será tratada em `transacionadores.py`
 
     cursor.execute(query, (consultor_id,))
     rows = cursor.fetchall()
