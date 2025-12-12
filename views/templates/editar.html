@@ -14,7 +14,8 @@
 
     <!-- Foto e Dados do Transacionador -->
     <div class="row align-items-center mb-3">
-      <!-- Coluna da Foto -->
+      <!-- --- INÍCIO: Bloco de teste sem foto --- -->
+      <!-- A coluna da foto foi comentada para o teste -->
       <div class="col-md-3 d-flex justify-content-center">
         <div class="photo-upload-container position-relative">
           {% set foto_a_exibir = form_data.foto_base64_completo if form_data and form_data.foto_base64_completo else
@@ -33,9 +34,10 @@
           </div>
         </div>
       </div>
+      <!-- --- FIM: Bloco de teste sem foto --- -->
 
       <!-- Coluna dos Dados -->
-      <div class="col-md-9">
+      <div class="col-md-12"> <!-- Alterado de col-md-9 para col-md-12 para ocupar o espaço da foto -->
         <label class="form-label">Transacionador</label>
         <input id="inputNome" type="text" class="form-control mb-2" name="inputNome"
           value="{{ transacionadores.TraCod }} - {{ transacionadores.TraNom }}" readonly>

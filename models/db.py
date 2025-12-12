@@ -162,6 +162,19 @@ def atualiza_cadastro(tra_cod, telefone, celular, email, usuario, foto):
     conn = get_connection()
     cursor = conn.cursor()
 
+    # --- INÍCIO: Bloco de teste sem foto ---
+    # O SQL original foi comentado para permitir o teste sem a atualização da foto.
+    # sql = '''
+    #     UPDATE TRANSACIONADORES
+    #     SET TraFone = ?,
+    #         TraCelular = ?,
+    #         TraEmail = ?,
+    #         TraDatAlteracao = GETDATE(),
+    #         TraUsuCod = ?,
+    #         TraWrkNom = 'ATZCADTRA',
+    #         TraFoto = CAST(? AS VARBINARY(MAX))
+    #     WHERE TraCod = ?
+    # '''
     sql = '''
         UPDATE TRANSACIONADORES
         SET TraFone = ?,
@@ -169,13 +182,13 @@ def atualiza_cadastro(tra_cod, telefone, celular, email, usuario, foto):
             TraEmail = ?,
             TraDatAlteracao = GETDATE(),
             TraUsuCod = ?,
-            TraWrkNom = 'ATZCADTRA',
-            TraFoto = CAST(? AS VARBINARY(MAX))
+            TraWrkNom = 'ATZCADTRA'
         WHERE TraCod = ?
     '''
-
-    cursor.execute(sql, (telefone, celular, email, usuario, foto, tra_cod))
-
+    # cursor.execute(sql, (telefone, celular, email, usuario, foto, tra_cod)) # Chamada original
+    cursor.execute(sql, (telefone, celular, email, usuario, tra_cod)) # Chamada para teste sem foto
+    # --- FIM: Bloco de teste sem foto ---
+    
     conn.commit()
     conn.close()
 

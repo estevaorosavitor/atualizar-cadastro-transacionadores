@@ -66,45 +66,48 @@ def editar(tra_id):
             "foto_base64_completo": request.form.get("hiddenFoto")
         }
 
-        if not form_data["foto_base64_completo"]:
-            flash("É obrigatório enviar uma nova foto para o cadastro.", "warning")
-            return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco, foto_base64=foto_base64, foto_prefixo=foto_prefixo)
+        # --- INÍCIO: Bloco de teste sem foto ---
+        # A validação e o processamento da foto foram comentados para o teste.
+        # if not form_data["foto_base64_completo"]:
+        #     flash("É obrigatório enviar uma nova foto para o cadastro.", "warning")
+        #     return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco, foto_base64=foto_base64, foto_prefixo=foto_prefixo)
 
-        hidden_foto = request.form.get("hiddenFoto")
+        # hidden_foto = request.form.get("hiddenFoto")
         foto_binaria = None
 
-        def reduzir_imagem(img, max_lado=512):
-            largura, altura = img.size
-            maior = max(largura, altura)
+        # def reduzir_imagem(img, max_lado=512):
+        #     largura, altura = img.size
+        #     maior = max(largura, altura)
 
-            if maior <= max_lado:
-                return img  # já está num tamanho adequado
+        #     if maior <= max_lado:
+        #         return img  # já está num tamanho adequado
 
-            fator = maior / max_lado
-            nova_largura = int(largura / fator)
-            nova_altura = int(altura / fator)
+        #     fator = maior / max_lado
+        #     nova_largura = int(largura / fator)
+        #     nova_altura = int(altura / fator)
 
-            return img.resize((nova_largura, nova_altura), Image.LANCZOS)
+        #     return img.resize((nova_largura, nova_altura), Image.LANCZOS)
 
-        def converter_para_bmp(bytes_img):
-            img = Image.open(io.BytesIO(bytes_img)).convert("RGB")
+        # def converter_para_bmp(bytes_img):
+        #     img = Image.open(io.BytesIO(bytes_img)).convert("RGB")
 
-            # REDIMENSIONA antes de converter
-            img = reduzir_imagem(img, max_lado=512)
+        #     # REDIMENSIONA antes de converter
+        #     img = reduzir_imagem(img, max_lado=512)
 
-            buffer = io.BytesIO()
-            img.save(buffer, format="BMP")
-            return buffer.getvalue()
+        #     buffer = io.BytesIO()
+        #     img.save(buffer, format="BMP")
+        #     return buffer.getvalue()
 
-        # Usuário enviou uma nova foto (redimensionada como JPEG pelo JS)
-        if hidden_foto and hidden_foto.startswith('data:image/jpeg'):
-            try:
-                base64_data = hidden_foto.split(',')[1]
-                imagem_original = base64.b64decode(base64_data)
-                foto_binaria = converter_para_bmp(imagem_original)
-            except (base64.binascii.Error, Image.UnidentifiedImageError):
-                flash("O arquivo de imagem enviado é inválido.", "danger")
-                return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco, foto_base64=foto_base64, foto_prefixo=foto_prefixo)
+        # # Usuário enviou uma nova foto (redimensionada como JPEG pelo JS)
+        # if hidden_foto and hidden_foto.startswith('data:image/jpeg'):
+        #     try:
+        #         base64_data = hidden_foto.split(',')[1]
+        #         imagem_original = base64.b64decode(base64_data)
+        #         foto_binaria = converter_para_bmp(imagem_original)
+        #     except (base64.binascii.Error, Image.UnidentifiedImageError):
+        #         flash("O arquivo de imagem enviado é inválido.", "danger")
+        #         return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco, foto_base64=foto_base64, foto_prefixo=foto_prefixo)
+        # --- FIM: Bloco de teste sem foto ---
 
         # Telefone
         raw_celular = request.form.get("inputCelular", "")
@@ -261,15 +264,16 @@ def editar(tra_id):
                 f"Alterado campo EMAIL: Valor Original = {original_email or ''}, Valor Novo = {email}"
             )
 
-        # Verifica alteração na FOTO (adição, remoção ou troca)
-        foto_original_db = transacionadores.get("TraFoto")
-        if foto_original_db != foto_binaria:
-            # Se não havia foto antes, foi uma adição. Caso contrário, foi uma troca.
-            if not foto_original_db:
-                alteracoes.append("Alterado campo FOTO: Nova foto adicionada.")
-            else:
-                alteracoes.append("Alterado campo FOTO: Foto trocada.")
-
+        # --- INÍCIO: Bloco de teste sem foto ---
+        # # Verifica alteração na FOTO (adição, remoção ou troca)
+        # foto_original_db = transacionadores.get("TraFoto")
+        # if foto_original_db != foto_binaria:
+        #     # Se não havia foto antes, foi uma adição. Caso contrário, foi uma troca.
+        #     if not foto_original_db:
+        #         alteracoes.append("Alterado campo FOTO: Nova foto adicionada.")
+        #     else:
+        #         alteracoes.append("Alterado campo FOTO: Foto trocada.")
+        # --- FIM: Bloco de teste sem foto ---
         try:
             # Pegar usuário logado
             usuario = session.get("consultor_usuario")
