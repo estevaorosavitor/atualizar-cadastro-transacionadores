@@ -7,21 +7,19 @@
   </div>
   <hr>
 
-  <form id="formTransacionador" method="POST" autocomplete="off"
+  <form id="formTransacionador" method="POST" autocomplete="off" enctype="multipart/form-data"
     action="{{ url_for('editar_bp.editar', tra_id=transacionadores.TraCod) }}">
-    <input type="hidden" id="hiddenFoto" name="hiddenFoto"
-      value="{{ form_data.foto_base64_completo if form_data and form_data.foto_base64_completo else '' }}">
 
     <!-- Foto e Dados do Transacionador -->
     <div class="row align-items-center mb-3">
       <div class="col-md-3 d-flex justify-content-center">
         <div class="photo-upload-container position-relative">
-          {% set foto_a_exibir = form_data.foto_base64_completo if form_data and form_data.foto_base64_completo else
-          (foto_prefixo ~ foto_base64 if foto_base64 else url_for('static', filename='img/user-solid-full.svg')) %}
+          {% set foto_a_exibir = (foto_prefixo ~ foto_base64 if foto_base64 else url_for('static',
+          filename='img/user-solid-full.svg')) %}
           <img id="previewFoto" src="{{ foto_a_exibir }}" alt="Foto do Transacionador"
             class="img-thumbnail rounded-circle">
 
-          <input type="file" id="inputFoto" accept="image/*;capture=camera" class="d-none">
+          <input type="file" id="inputFoto" name="inputFoto" accept="image/*;capture=camera" class="d-none">
 
           <div class="photo-overlay rounded-circle">
             <div class="photo-overlay-buttons">
@@ -271,72 +269,25 @@
     // Executa na carga da página para garantir o estado correto
     toggleNumeroInput();
     checkSemNumero.on('change', toggleNumeroInput);
-
-    // Função de redimensionamento via Canvas
-    function resizeImage(file, maxSide = 512, quality = 0.8) { // Renomeado maxWidth para maxSide
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = e => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            let width = img.width;
-            let height = img.height;
-
-            // Calcula as novas dimensões para caber dentro de maxSide, mantendo a proporção
-            if (width > height) {
-              if (width > maxSide) {
-                height *= maxSide / width;
-                width = maxSide;
-              }
-            } else {
-              if (height > maxSide) {
-                width *= maxSide / height;
-                height = maxSide;
-              }
-            }
-
-            canvas.width = width;
-            canvas.height = height;
-
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, width, height);
-
-            const resizedBase64 = canvas.toDataURL("image/jpeg", quality); // Converte para JPEG reduzido
-            resolve(resizedBase64);
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-
-    // Substitui seu evento atual
-    $("#inputFoto").on("change", async function (event) {
-      try {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        // Redimensiona
-        const resizedBase64 = await resizeImage(file, 512); // Passa o maxSide para a função
-
-        // Atualiza preview
-        $("#previewFoto").attr("src", resizedBase64);
-
-        // Atualiza campo oculto
-        $("#hiddenFoto").val(resizedBase64);
-      } catch (error) {
-        console.error("Erro ao processar imagem:", error);
-        alert("O arquivo selecionado não é uma imagem válida. Por favor, selecione um arquivo de imagem (JPG, PNG, etc).");
-      }
-    });
+    
+    // --- LÓGICA PARA FOTO ---
 
     // Botão para acionar o input de arquivo
     $("#btnAlterarFoto").on("click", function () {
       $("#inputFoto").click();
+    });
+
+    // Atualiza o preview da imagem quando um arquivo é selecionado
+    $("#inputFoto").on("change", function (event) {
+      const file = event.target.files[0];
+      if (file) {
+        // Usa FileReader para mostrar a imagem selecionada sem precisar de upload
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          $("#previewFoto").attr("src", e.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
     });
 
 

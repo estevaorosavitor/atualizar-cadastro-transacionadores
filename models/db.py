@@ -163,17 +163,26 @@ def atualiza_cadastro(tra_cod, telefone, celular, email, usuario, foto):
     cursor = conn.cursor()
 
     sql = '''
-        UPDATE TRANSACIONADORES
-        SET TraFone = ?,
-            TraCelular = ?,
-            TraEmail = ?,
-            TraDatAlteracao = GETDATE(),
-            TraUsuCod = ?,
-            TraWrkNom = 'ATZCADTRA',
-            TraFoto = CAST(? AS VARBINARY(MAX))
-        WHERE TraCod = ?
+    UPDATE TRANSACIONADORES
+    SET TraFone = ?,
+        TraCelular = ?,
+        TraEmail = ?,
+        TraDatAlteracao = GETDATE(),
+        TraUsuCod = ?,
+        TraWrkNom = 'ATZCADTRA'
+        {foto_update_sql}
+    WHERE TraCod = ?
     '''
-    cursor.execute(sql, (telefone, celular, email, usuario, foto, tra_cod))
+    params = [telefone, celular, email, usuario]
+
+    if foto is not None:
+        sql = sql.format(foto_update_sql=", TraFoto = CAST(? AS VARBINARY(MAX))")
+        params.append(foto)
+    else:
+        sql = sql.format(foto_update_sql="")
+
+    params.append(tra_cod)
+    cursor.execute(sql, tuple(params))
     conn.commit()
     conn.close()
 

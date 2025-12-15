@@ -43,10 +43,6 @@ def editar(tra_id):
 
     # Se for POST, atualiza e redireciona
     if request.method == "POST":
-        # --- INÍCIO: Bloco de depuração para o tamanho da requisição ---
-        tamanho_requisicao = request.content_length
-        print(f"DEBUG: Tamanho da requisição para /editar/{tra_id}: {tamanho_requisicao} bytes")
-        # --- FIM: Bloco de depuração ---
 
         # Coleta todos os dados do formulário para repopular em caso de erro
         form_data = {
@@ -62,16 +58,15 @@ def editar(tra_id):
             "inputRua": request.form.get("inputRua", "").strip(),
             "inputNumero": request.form.get("inputNumero", "").strip(),
             "inputComplemento": request.form.get("inputComplemento", "").strip(),
-            "checkSemNumero": request.form.get("checkSemNumero") == 'on',
-            "foto_base64_completo": request.form.get("hiddenFoto")
+            "checkSemNumero": request.form.get("checkSemNumero") == 'on'
         }
 
-
-        if not form_data["foto_base64_completo"]:
+        # Validação da foto
+        foto_arquivo = request.files.get('inputFoto')
+        if not foto_arquivo and not transacionadores.get("TraFoto"):
             flash("É obrigatório enviar uma nova foto para o cadastro.", "warning")
             return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco, foto_base64=foto_base64, foto_prefixo=foto_prefixo)
 
-        hidden_foto = request.form.get("hiddenFoto")
         foto_binaria = None
 
         def reduzir_imagem(img, max_lado=512):
@@ -97,13 +92,12 @@ def editar(tra_id):
             img.save(buffer, format="BMP")
             return buffer.getvalue()
 
-        # Usuário enviou uma nova foto (redimensionada como JPEG pelo JS)
-        if hidden_foto and hidden_foto.startswith('data:image/jpeg'):
+        # Se o usuário enviou uma nova foto, processa ela
+        if foto_arquivo and foto_arquivo.filename != '':
             try:
-                base64_data = hidden_foto.split(',')[1]
-                imagem_original = base64.b64decode(base64_data)
-                foto_binaria = converter_para_bmp(imagem_original)
-            except (base64.binascii.Error, Image.UnidentifiedImageError):
+                imagem_bytes = foto_arquivo.read()
+                foto_binaria = converter_para_bmp(imagem_bytes)
+            except Image.UnidentifiedImageError:
                 flash("O arquivo de imagem enviado é inválido.", "danger")
                 return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco, foto_base64=foto_base64, foto_prefixo=foto_prefixo)
 
@@ -266,7 +260,7 @@ def editar(tra_id):
 
         # Verifica alteração na FOTO (adição, remoção ou troca)
         foto_original_db = transacionadores.get("TraFoto")
-        if foto_original_db != foto_binaria:
+        if foto_binaria is not None and foto_original_db != foto_binaria:
             # Se não havia foto antes, foi uma adição. Caso contrário, foi uma troca.
             if not foto_original_db:
                 alteracoes.append("Alterado campo FOTO: Nova foto adicionada.")
