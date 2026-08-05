@@ -66,7 +66,7 @@ def get_transacionadores_por_consultor(cod_consultor, perfil_id=None):
                     TraCod,
                     TraNom
                 FROM TRANSACIONADORES AS T
-                INNER JOIN Cooperja_API.dbo.CarteiraConsultores AS C ON C.ClienteCod = TraCod
+                INNER JOIN EMPRESA.dbo.CarteiraConsultores AS C ON C.ClienteCod = TraCod
                 WHERE 
                     TraSit = 1 -- ativo
                     AND TraNatJuridica = 1 -- pessoa física
@@ -80,7 +80,7 @@ def get_transacionadores_por_consultor(cod_consultor, perfil_id=None):
                 TraCod,
                 TraNom
             FROM TRANSACIONADORES AS T
-            INNER JOIN Cooperja_API.dbo.CarteiraConsultores AS C ON C.ClienteCod = TraCod
+            INNER JOIN EMPRESA.dbo.CarteiraConsultores AS C ON C.ClienteCod = TraCod
             WHERE 
                 C.ConsultorCod = ?
                 AND TraSit = 1 -- ativo
@@ -105,7 +105,7 @@ def verifica_transacionadores_na_carteira(cod_consultor, tra_id, perfil_id=None)
     if perfil_id == 9:
         query = '''
             SELECT 1
-            FROM Cooperja_API.dbo.CarteiraConsultores
+            FROM EMPRESA.dbo.CarteiraConsultores
             WHERE 
                 ClienteCod = ? 
                 AND Ano = YEAR(GETDATE())
@@ -120,7 +120,7 @@ def verifica_transacionadores_na_carteira(cod_consultor, tra_id, perfil_id=None)
     else:
         query = '''
             SELECT 1
-            FROM Cooperja_API.dbo.CarteiraConsultores
+            FROM EMPRESA.dbo.CarteiraConsultores
             WHERE 
                 ConsultorCod = ? AND ClienteCod = ? AND Ano = YEAR(GETDATE())
         '''
@@ -240,7 +240,7 @@ def get_transacionadores_atualizados_web_por_consultor(consultor_id):
         SELECT DISTINCT L.TraCod
         FROM LOGALTTRANSACIONADOR AS L
         INNER JOIN TRANSACIONADORES AS T ON T.TraCod = L.TraCod
-        INNER JOIN Cooperja_API.dbo.CarteiraConsultores AS C ON C.ClienteCod = L.TraCod
+        INNER JOIN EMPRESA.dbo.CarteiraConsultores AS C ON C.ClienteCod = L.TraCod
         WHERE 
             L.LogTraTerminal = 'ATZCADTRA'
             AND C.ConsultorCod = ?

@@ -1,6 +1,6 @@
 # Atualizar Cadastro de Transacionadores
 
-Sistema interno desenvolvido para atualização de cadastro dos transacionadores. [Intranet chamado 40716](https://intranet.cooperja.com.br/ti/chamado.php?id_cham=40716)  
+Sistema desenvolvido para atualização de cadastro dos transacionadores.  
 O projeto utiliza **Flask (Python)** e pode ser executado tanto em ambiente **local**, quanto em **Docker** (dev e produção).
 
 ---
@@ -22,7 +22,7 @@ Foi desenvolvido para uso interno e segue boas práticas de organização, versi
 
 ## 1. Clonar o repositório
 ```bash
-git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores.git .
+git clone https://github.com/estevaorosavitor/atualizar-cadastro-transacionadores.git .
 ```
 
 ---
@@ -69,7 +69,7 @@ O reload é automático sempre que você salvar qualquer arquivo Python ou HTML.
 
 ## 1. Clonar o repositório
 ```bash
-git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores.git
+git clone https://github.com/estevaorosavitor/atualizar-cadastro-transacionadores.git
 cd atualizar_cadastro_transacionadores
 ```
 
@@ -114,12 +114,12 @@ http://127.0.0.1:5000/
 ## 1. Preparar o projeto e o arquivo de ambiente  
 ### 1.1. Clonar repositório principal 
 ```bash
-git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores.git
+git clone https://github.com/estevaorosavitor/atualizar-cadastro-transacionadores.git
 cd atualizar_cadastro_transacionadores
 ```  
 ### 1.2. Clonar o repositório do env
 ```bash
-git clone https://bonobogitserver-teste-dev.cooperja.com.br/atualizar_cadastro_transacionadores_env.git
+git clone https://github.com/estevaorosavitor/atualizar-cadastro-transacionadores.git
 ```
 ### 1.3. Copiar o arquivo .env.prod para a raiz do projeto
 ```bash

@@ -168,9 +168,9 @@ def editar(tra_id):
             flash("O e-mail deve ter no máximo 60 caracteres.", "danger")
             return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
 
-        # Bloqueia domínio cooperja
-        if email.endswith("@cooperja") or email.endswith("@cooperja.com") or "@cooperja." in email:
-            flash("Emails @cooperja não são permitidos.", "danger")
+        # Bloqueia domínio EMPRESA
+        if email.endswith("@EMPRESA") or email.endswith("@EMPRESA.com") or "@EMPRESA." in email:
+            flash("Emails @EMPRESA não são permitidos.", "danger")
             return render_template("editar.html", transacionadores=transacionadores, form_data=form_data, dependentes=dependentes, graus_parentesco=graus_parentesco)
 
         # Validação simples de formato
